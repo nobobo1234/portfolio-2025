@@ -40,7 +40,7 @@
 </svelte:head>
 
 <div class="blog-post">
-	<CloseButton top="6rem" right="3rem" color="white" />
+	<CloseButton />
 	<header class="blog-header">
 		<h1 class={transitionClasses.titleClass}>{data.post.title}</h1>
 		<span class={transitionClasses.dateClass}>{formatDate(data.post.publishedAt)}</span>
@@ -56,10 +56,10 @@
 		min-height: 100vh;
 		background-color: var(--color-bg-dark);
 		color: white;
-		padding: 10rem 3rem;
-		max-width: 120rem;
-		margin: 0 auto;
+		padding: 10rem var(--page-padding);
 		width: 100%;
+		--close-color: white;
+		--close-top: 6rem;
 	}
 
 	.blog-header {

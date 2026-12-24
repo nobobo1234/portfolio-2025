@@ -6,6 +6,7 @@
 	import Project from '$components/Project.svelte';
 	import ScrubLine from '$components/ScrubLine.svelte';
 	import ArticleTitle from '$components/ArticleTitle.svelte';
+	import Snow from '$components/Snow.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -50,6 +51,7 @@
 </svelte:head>
 
 <header class="header">
+	<Snow />
 	<h2
 		use:aniFrom={{
 			tl: tl,
@@ -283,10 +285,9 @@
 
 	header,
 	section {
-		padding: 6rem 3rem;
+		/* Full width, so backgrounds reach both edges of the screen */
+		padding: 6rem var(--page-padding);
 		width: 100%;
-		max-width: 120rem;
-		margin: 0 auto;
 
 		/* Reduce padding on mobile */
 		@media (max-width: 768px) {
@@ -330,11 +331,18 @@
 		/* CHANGED: Full height to push content below fold */
 		min-height: 100vh;
 		/* height: calc(100vh - 5rem); Removed to fix peek-through */
+		position: relative;
 
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-direction: column;
+
+		/* Above the snow */
+		h2,
+		h4 {
+			position: relative;
+		}
 
 		h2 {
 			display: flex;

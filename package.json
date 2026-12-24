@@ -11,6 +11,7 @@
 		"generate": "prisma generate",
 		"migrate": "prisma migrate dev",
 		"db:smoke": "node --import tsx scripts/db-smoke-test.ts",
+		"test": "node --import tsx --test src/lib/*.test.ts",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "prettier --write .",

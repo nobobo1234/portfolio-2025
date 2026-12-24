@@ -18,12 +18,7 @@
 <style lang="scss">
     .line {
         height: 1px;
-        width: calc(100vw + 3rem);
-
-        margin-left: calc((100vw - 120rem) / -2 - 3rem);
-        @media only screen and (max-width: 120rem) {
-            margin-left: -3rem;
-        }
+        width: 100%;
         background-color: black;
     }
 </style>

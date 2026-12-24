@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { aniFrom } from '$lib/animate';
+	import { titleSize } from '$lib/title-size';
 	import { buildProjectTransitionClasses } from '$lib/view-transition';
 
 	interface Props {
@@ -25,7 +26,7 @@
 		class="project__text"
 		use:aniFrom={{ opacity: 0, y: -40, duration: 1, scrollTrigger: { start: 'top 80%' } }}
 	>
-		<span class={`project__title ${transitionClasses.titleClass}`}>{name}</span>
+		<span class={`project__title project__title--${titleSize(name)} ${transitionClasses.titleClass}`}>{name}</span>
 		<span class={`project__subtitle ${transitionClasses.subtitleClass}`}>{subtitle}</span>
 		<span class="project__type">{year} - {type}</span>
 
@@ -61,8 +62,8 @@
 			gap: 2rem;
 		}
 	}
-	.project:nth-of-type(n + 2) .project__img {
-		padding-top: 3rem;
+	.project:nth-of-type(n + 2) .project__ss {
+		margin-top: 3rem;
 	}
 	.project:nth-of-type(n + 2) .project__text {
 		justify-content: start;
@@ -78,6 +79,8 @@
 		flex-direction: column;
 		justify-content: center;
 		row-gap: 0.7rem;
+		/* Lets the title size follow the width of this column */
+		container-type: inline-size;
 		@media (max-width: 768px) {
 			width: 100%;
 		}
@@ -91,6 +94,12 @@
         word-break: break-word;
         word-wrap: break-word;
         hyphens: auto;
+	}
+	.project__title--medium {
+		font-size: min(4rem, 15cqi);
+	}
+	.project__title--long {
+		font-size: min(4rem, 10cqi);
 	}
 
 	.project__subtitle {
@@ -110,6 +119,8 @@
 		width: 100%;
 		height: auto;
 		object-fit: cover;
+		/* Keeps light screenshots from blending into the background */
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 	}
 	.project__type {
 		font-family: var(--font-sans-serif);
