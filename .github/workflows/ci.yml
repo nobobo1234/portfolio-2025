@@ -18,6 +18,9 @@ jobs:
   app-build:
     name: App + DB Build Checks
     runs-on: ubuntu-latest
+    env:
+      # Needed by prisma.config.ts from the generate step onwards
+      DATABASE_URL: file:./ci.db
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,8 +38,6 @@ jobs:
         run: npm run generate
 
       - name: Database smoke test
-        env:
-          DATABASE_URL: file:./ci.db
         run: npm run db:smoke
 
       - name: Build app
@@ -54,4 +55,4 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build Docker image
-        run: docker build --file Dockerfile --tag portfolio-ci:${{ github.sha }} .
+        run: docker build --file Dockerfile --build-arg DATABASE_URL=file:./ci.db --tag portfolio-ci:${{ github.sha }} .
