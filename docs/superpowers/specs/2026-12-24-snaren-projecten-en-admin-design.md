@@ -17,8 +17,14 @@ De logincontrole voor alles onder `/admin` zit op één plek: `src/hooks.server.
 
 ## Projecten
 
-- Mobiel: het beeld steekt om en om 15% links en rechts uit het scherm en schuift licht mee met scrollen.
-- Desktop: drie afwisselende beeldbreedtes.
+Richting B, gekozen uit drie schetsen. Een kleurvlak per project viel af (te gewoon), een setlist met
+alleen titels ook (het werk is dan minder te zien).
+
+- Het beeld loopt om en om rechts en links van het scherm af, op desktop en mobiel.
+- De titel hapt een hoek uit het beeld en rust op een snaar over de volle breedte.
+- De snaar trilt bij het in beeld komen en als de muis over het project gaat.
+- Het hele project is klikbaar.
+- Op mobiel wordt het beeld bijgesneden. `Project.bannerFocus` bepaalt welke kant zichtbaar blijft.
 
 ## Admin
 

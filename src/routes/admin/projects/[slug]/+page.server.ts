@@ -1,5 +1,6 @@
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { z } from 'zod';
+import { BANNER_FOCUS } from '$lib/banner-focus';
 import { prisma } from '$lib/server/prisma';
 import { ProjectContentDocSchema } from '$lib/content/project-content-schema';
 import { processAndSaveImage } from '$lib/server/upload';
@@ -14,7 +15,8 @@ const UpdateProjectSchema = z.object({
 	services: z.string().min(1).max(400),
 	demoUrl: z.string().min(1).max(500),
 	githubUrl: z.string().max(500).optional(),
-	technology: z.string().min(1).max(400)
+	technology: z.string().min(1).max(400),
+	bannerFocus: z.enum(BANNER_FOCUS)
 });
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -103,7 +105,8 @@ export const actions: Actions = {
 				demoUrl: parsed.data.demoUrl,
 				githubUrl: parsed.data.githubUrl ?? null,
 				bannerImgUrl,
-				technology: parsed.data.technology
+				technology: parsed.data.technology,
+				bannerFocus: parsed.data.bannerFocus
 			}
 		});
 

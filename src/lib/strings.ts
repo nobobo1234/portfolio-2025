@@ -26,18 +26,42 @@ const CENTER = 0.8;
 const DAMPING = 1.8;
 const SUBSTEP = 1 / 240;
 
-/** Five strings in the lower part of the area, spaced like a staff. Lower strings are thicker. */
-export function createStrings(width: number, height: number): GuitarString[] {
-	return Array.from({ length: COUNT }, (_, i) => ({
+export function createString(
+	width: number,
+	y: number,
+	frequency: number,
+	thickness: number
+): GuitarString {
+	return {
 		// Half pixels keep a one-pixel line sharp.
-		y: Math.round(height * CENTER + (i - (COUNT - 1) / 2) * SPACING) + 0.5,
+		y: Math.round(y) + 0.5,
 		bendX: width / 2,
 		offset: 0,
 		velocity: 0,
 		held: false,
-		frequency: 5 - i * 0.45,
-		thickness: 0.8 + i * 0.15
-	}));
+		frequency,
+		thickness
+	};
+}
+
+export function drawString(ctx: CanvasRenderingContext2D, string: GuitarString, width: number) {
+	ctx.lineWidth = string.thickness;
+	ctx.beginPath();
+	ctx.moveTo(0, string.y);
+	ctx.quadraticCurveTo(string.bendX, string.y + string.offset * 2, width, string.y);
+	ctx.stroke();
+}
+
+/** Five strings in the lower part of the area, spaced like a staff. Lower strings are thicker. */
+export function createStrings(width: number, height: number): GuitarString[] {
+	return Array.from({ length: COUNT }, (_, i) =>
+		createString(
+			width,
+			height * CENTER + (i - (COUNT - 1) / 2) * SPACING,
+			5 - i * 0.45,
+			0.8 + i * 0.15
+		)
+	);
 }
 
 export function pluck(string: GuitarString, x: number, offset: number): void {

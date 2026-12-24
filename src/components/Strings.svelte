@@ -2,6 +2,7 @@
 	import { playScene } from '$lib/scene';
 	import {
 		createStrings,
+		drawString,
 		movePointer,
 		pluck,
 		releaseStrings,
@@ -59,13 +60,7 @@
 				ctx.rect(0, 0, revealed, height);
 				ctx.clip();
 				ctx.strokeStyle = color;
-				for (const string of strings) {
-					ctx.lineWidth = string.thickness;
-					ctx.beginPath();
-					ctx.moveTo(0, string.y);
-					ctx.quadraticCurveTo(string.bendX, string.y + string.offset * 2, width, string.y);
-					ctx.stroke();
-				}
+				for (const string of strings) drawString(ctx, string, width);
 				ctx.restore();
 			},
 			pointerMove(x, y) {

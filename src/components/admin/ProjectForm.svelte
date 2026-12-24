@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { BANNER_FOCUS } from '$lib/banner-focus';
 	import { AdminForm } from '$lib/admin-form.svelte';
 	import RichText from './RichText.svelte';
 	import SaveBar from './SaveBar.svelte';
@@ -16,6 +17,7 @@
 			demoUrl: string;
 			githubUrl: string | null;
 			bannerImgUrl: string;
+			bannerFocus: string;
 			content: string;
 		};
 		error?: string;
@@ -26,6 +28,7 @@
 	const form = new AdminForm();
 	let ready = $state(false);
 	let previewUrl = $state('');
+	let focus = $derived(project?.bannerFocus ?? 'center');
 
 	function showPreview(e: Event & { currentTarget: HTMLInputElement }) {
 		const file = e.currentTarget.files?.[0];
@@ -106,7 +109,10 @@
 		<h2>Banner</h2>
 		<div class="admin-field">
 			{#if banner}
-				<img class="banner" src={banner} alt="Current banner" />
+				<img class="banner banner--{focus}" src={banner} alt="Banner as cropped on a phone" />
+				<p class="admin-hint">
+					This is how a phone crops it. A wide screen shows almost all of it.
+				</p>
 			{/if}
 			<label class="admin-field">
 				<span>
@@ -120,6 +126,14 @@
 					required={!project}
 					onchange={showPreview}
 				/>
+			</label>
+			<label class="admin-field">
+				<span>Part to keep in view</span>
+				<select name="bannerFocus" bind:value={focus} onchange={form.touch}>
+					{#each BANNER_FOCUS as side (side)}
+						<option value={side}>{side[0].toUpperCase() + side.slice(1)}</option>
+					{/each}
+				</select>
 			</label>
 		</div>
 	</section>
@@ -149,8 +163,18 @@
 	.banner {
 		display: block;
 		width: 100%;
-		max-width: 28rem;
-		margin-bottom: 0.75rem;
+		max-width: 20rem;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		object-position: top;
 		box-shadow: 0 0 0 1px var(--admin-line);
+	}
+
+	.banner--left {
+		object-position: left top;
+	}
+
+	.banner--right {
+		object-position: right top;
 	}
 </style>
