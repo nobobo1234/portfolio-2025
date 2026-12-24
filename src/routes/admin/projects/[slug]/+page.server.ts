@@ -60,8 +60,7 @@ export const actions: Actions = {
 		if (!parsed.success) {
 			const first = parsed.error.issues[0];
 			return fail(400, {
-				error: `${first.path.join('.')}: ${first.message}`,
-				values: rawFields as Record<string, string>
+				error: `${first.path.join('.')}: ${first.message}`
 			});
 		}
 
@@ -70,8 +69,7 @@ export const actions: Actions = {
 			rawContent = JSON.parse(parsed.data.content);
 		} catch {
 			return fail(400, {
-				error: 'Content is not valid JSON.',
-				values: rawFields as Record<string, string>
+				error: 'Content is not valid JSON.'
 			});
 		}
 
@@ -79,8 +77,7 @@ export const actions: Actions = {
 		if (!parsedContent.success) {
 			const first = parsedContent.error.issues[0];
 			return fail(400, {
-				error: `Content: ${first.path.join('.')} — ${first.message}`,
-				values: rawFields as Record<string, string>
+				error: `Content: ${first.path.join('.')} — ${first.message}`
 			});
 		}
 
@@ -110,6 +107,6 @@ export const actions: Actions = {
 			}
 		});
 
-		redirect(303, '/admin');
+		redirect(303, '/admin/projects');
 	}
 };

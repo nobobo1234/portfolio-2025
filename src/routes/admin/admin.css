@@ -1,0 +1,236 @@
+/* Shared by all admin pages. Everything is prefixed, because this file stays loaded after
+   navigating back to the public site. */
+.admin {
+	--admin-line: rgba(18, 18, 18, 0.12);
+	--admin-field-line: rgba(18, 18, 18, 0.25);
+	--admin-muted: #6f6a5f;
+	--admin-danger: #a3261b;
+
+	width: 100%;
+	max-width: 72rem;
+	min-height: 100vh;
+	margin: 0 auto;
+	padding: 0 3rem 3rem;
+	color: var(--color-text);
+}
+
+.admin-title {
+	margin: 3rem 0 2rem;
+	font-size: 3rem;
+	font-weight: 700;
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+}
+
+.admin-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+/* A form section: name on the left, fields on the right */
+.admin-section {
+	display: grid;
+	grid-template-columns: 12rem minmax(0, 1fr);
+	gap: 1.5rem 3rem;
+	padding: 2.5rem 0;
+	border-top: 1px solid var(--admin-line);
+}
+
+.admin-section > h2 {
+	font-size: 1.4rem;
+	font-weight: 400;
+	font-style: italic;
+}
+
+.admin-fields {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: start;
+	gap: 1.25rem;
+}
+
+.admin-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	min-width: 0;
+	font-size: 1rem;
+}
+
+.admin-field--wide {
+	grid-column: 1 / -1;
+}
+
+.admin-hint {
+	font-size: 0.95rem;
+	color: var(--admin-muted);
+}
+
+.admin-field input,
+.admin-field textarea {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.6rem 0.75rem;
+	border: 1px solid var(--admin-field-line);
+	border-radius: 0.4rem;
+	background: white;
+	color: inherit;
+	font-family: var(--font-serif);
+	font-size: 1.1rem;
+	line-height: 1.5;
+}
+
+.admin-field textarea {
+	min-height: 14rem;
+	resize: vertical;
+}
+
+.admin-field input:focus,
+.admin-field textarea:focus {
+	outline: none;
+	border-color: var(--color-text);
+}
+
+.admin-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0 1.25rem;
+	border: 1px solid var(--color-text);
+	border-radius: 0.4rem;
+	background: var(--color-text);
+	color: var(--color-bg);
+	font-family: var(--font-serif);
+	font-size: 1.05rem;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: opacity 0.2s ease;
+}
+
+.admin-button:hover {
+	opacity: 0.8;
+}
+
+.admin-button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.admin-button--quiet {
+	background: transparent;
+	color: var(--color-text);
+}
+
+.admin-button--danger {
+	border-color: var(--admin-danger);
+	background: var(--admin-danger);
+	color: white;
+}
+
+.admin-link {
+	font-size: 1.05rem;
+	color: var(--admin-muted);
+}
+
+.admin-link:hover {
+	color: var(--color-text);
+}
+
+/* Lists of projects and writings */
+.admin-list {
+	list-style: none;
+	border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-row {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.75rem 0;
+	border-top: 1px solid var(--admin-line);
+	background: var(--color-bg);
+}
+
+.admin-row__main {
+	flex: 1;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+.admin-row__title {
+	display: block;
+	overflow: hidden;
+	font-size: 1.3rem;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.admin-row__main:hover .admin-row__title {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+.admin-row__meta {
+	font-size: 0.95rem;
+	color: var(--admin-muted);
+}
+
+.admin-text-button {
+	min-height: 2.75rem;
+	padding: 0 0.5rem;
+	border: none;
+	background: none;
+	color: var(--admin-muted);
+	font-family: var(--font-serif);
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.admin-text-button:hover {
+	color: var(--color-text);
+}
+
+.admin-text-button--danger:hover {
+	color: var(--admin-danger);
+}
+
+.admin-empty {
+	padding: 2rem 0;
+	border-top: 1px solid var(--admin-line);
+	font-size: 1.1rem;
+	font-style: italic;
+	color: var(--admin-muted);
+}
+
+.admin a:focus-visible,
+.admin button:focus-visible {
+	outline: 2px solid var(--color-text);
+	outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+	.admin {
+		padding: 0 1.25rem 1.25rem;
+	}
+
+	.admin-title {
+		margin: 2rem 0 1.5rem;
+		font-size: 2.25rem;
+	}
+
+	.admin-section {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 1.75rem 0;
+	}
+
+	.admin-fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

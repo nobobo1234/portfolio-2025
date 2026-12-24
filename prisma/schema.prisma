@@ -65,6 +65,8 @@ model Project {
     bannerImgUrl String
     technology   String
     visible      Boolean @default(true)
+    // Order on the homepage, lowest first.
+    position     Int     @default(0)
 }
 
 model Blog {

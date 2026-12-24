@@ -6,9 +6,9 @@ import { z } from 'zod';
 
 const LinkAttrsSchema = z.object({
 	href: z.string().max(2000),
-	target: z.string().optional(),
-	rel: z.string().optional(),
-	class: z.string().optional()
+	target: z.string().nullish(),
+	rel: z.string().nullish(),
+	class: z.string().nullish()
 });
 
 const MarkSchema = z.discriminatedUnion('type', [
@@ -64,7 +64,7 @@ type BlockNode =
 	| { type: 'bulletList'; content?: BlockNode[] }
 	| { type: 'orderedList'; attrs?: { start?: number }; content?: BlockNode[] }
 	| { type: 'listItem'; content?: BlockNode[] }
-	| { type: 'codeBlock'; attrs?: { language?: string }; content?: InlineNode[] }
+	| { type: 'codeBlock'; attrs?: { language?: string | null }; content?: InlineNode[] }
 	| { type: 'horizontalRule' }
 	| { type: 'hardBreak' };
 
@@ -98,7 +98,7 @@ const BlockNodeSchema: z.ZodType<BlockNode> = z.lazy(() =>
 		}),
 		z.object({
 			type: z.literal('codeBlock'),
-			attrs: z.object({ language: z.string().optional() }).optional(),
+			attrs: z.object({ language: z.string().nullish() }).optional(),
 			content: z.array(InlineNodeSchema).optional()
 		}),
 		z.object({ type: z.literal('horizontalRule') }),
