@@ -52,6 +52,36 @@ export function drawString(ctx: CanvasRenderingContext2D, string: GuitarString, 
 	ctx.stroke();
 }
 
+/** How far the string is from its resting height at a given x, following the curve it is drawn with. */
+export function offsetAt(string: GuitarString, x: number, width: number): number {
+	const { bendX, offset } = string;
+	const at = Math.min(Math.max(x, 0), width);
+	const a = width - 2 * bendX;
+	const t = Math.abs(a) < 0.001 ? at / width : (Math.sqrt(bendX ** 2 + a * at) - bendX) / a;
+	return 4 * t * (1 - t) * offset;
+}
+
+/** Draws the string with a weight on it that pulls it down at one point. */
+export function drawLoadedString(
+	ctx: CanvasRenderingContext2D,
+	string: GuitarString,
+	width: number,
+	weightX: number,
+	sag: number
+) {
+	const at = Math.min(Math.max(weightX, 1), width - 1);
+	const points = new Set([0, at, width]);
+	for (let x = 0; x < width; x += 24) points.add(x);
+
+	ctx.lineWidth = string.thickness;
+	ctx.beginPath();
+	for (const x of [...points].sort((a, b) => a - b)) {
+		const pull = x < at ? x / at : (width - x) / (width - at);
+		ctx.lineTo(x, string.y + offsetAt(string, x, width) + sag * pull);
+	}
+	ctx.stroke();
+}
+
 /** Five strings in the lower part of the area, spaced like a staff. Lower strings are thicker. */
 export function createStrings(width: number, height: number): GuitarString[] {
 	return Array.from({ length: COUNT }, (_, i) =>
@@ -62,6 +92,13 @@ export function createStrings(width: number, height: number): GuitarString[] {
 			0.8 + i * 0.15
 		)
 	);
+}
+
+/** The string closest to a height, if it is near enough to be meant by a tap. */
+export function stringAt(strings: GuitarString[], y: number): GuitarString | undefined {
+	const distance = (string: GuitarString) => Math.abs(string.y - y);
+	const [nearest] = [...strings].sort((a, b) => distance(a) - distance(b));
+	return nearest && distance(nearest) <= SPACING ? nearest : undefined;
 }
 
 export function pluck(string: GuitarString, x: number, offset: number): void {

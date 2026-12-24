@@ -4,9 +4,11 @@ import {
 	createStrings,
 	MAX_BEND,
 	movePointer,
+	offsetAt,
 	pluck,
 	releaseStrings,
-	stepStrings
+	stepStrings,
+	stringAt
 } from './strings';
 
 test('places five strings around four fifths of the height', () => {
@@ -68,4 +70,25 @@ test('a held string waits until it is released', () => {
 	releaseStrings(strings);
 	stepStrings(strings, 0.05);
 	assert.notEqual(strings[0].offset, 6.5);
+});
+
+test('knows the height of the drawn curve along the string', () => {
+	const [string] = createStrings(1000, 1000);
+	pluck(string, 500, 10);
+	assert.equal(offsetAt(string, 500, 1000), 10);
+	assert.equal(offsetAt(string, 0, 1000), 0);
+	assert.equal(offsetAt(string, 1000, 1000), 0);
+
+	// Bent near the left: the curve is x = 400t(1 - t) + 1000t², highest at t = 0.5.
+	pluck(string, 200, 10);
+	assert.ok(Math.abs(offsetAt(string, 350, 1000) - 10) < 0.001);
+	assert.equal(offsetAt(string, -20, 1000), 0);
+});
+
+test('finds the string a tap is meant for', () => {
+	const strings = createStrings(1000, 1000);
+	assert.equal(stringAt(strings, 790), strings[1]);
+	assert.equal(stringAt(strings, 755), strings[0]);
+	assert.equal(stringAt(strings, 700), undefined);
+	assert.equal(stringAt([], 700), undefined);
 });

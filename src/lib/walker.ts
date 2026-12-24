@@ -1,0 +1,153 @@
+/** A small tightrope walker. Heights are in px relative to the resting string, down is positive. */
+export interface Walker {
+	x: number;
+	direction: 1 | -1;
+	/** Height of the feet. */
+	feet: number;
+	velocity: number;
+	airborne: boolean;
+	/** How far the string bends under the walker. */
+	sag: number;
+	sagVelocity: number;
+	/** Progress of the walking movement, in radians. */
+	stride: number;
+	/** Seconds until the next pause, and what is left of the current one. */
+	untilPause: number;
+	pause: number;
+}
+
+const SPEED = 26;
+const STRIDE = 6.5;
+const GRAVITY = 620;
+/** Bend of the string while the walker stands still on it. */
+export const WEIGHT = 9;
+const STIFFNESS = 300;
+const DAMPING = 6;
+const SUBSTEP = 1 / 240;
+
+export function createWalker(x: number): Walker {
+	return {
+		x,
+		direction: 1,
+		feet: WEIGHT,
+		velocity: 0,
+		airborne: false,
+		sag: WEIGHT,
+		sagVelocity: 0,
+		stride: 0,
+		untilPause: 9,
+		pause: 0
+	};
+}
+
+export function jump(walker: Walker, speed = 230): void {
+	if (walker.airborne) return;
+	walker.airborne = true;
+	walker.velocity = -speed;
+	// The string springs back once the weight is gone.
+	walker.sagVelocity = 0;
+}
+
+/**
+ * Moves the walker, mutating it in place.
+ * @param vibration Height of the vibrating string at the walker, without the walker's weight.
+ */
+export function stepWalker(
+	walker: Walker,
+	width: number,
+	vibration: number,
+	seconds: number,
+	random: () => number = Math.random
+): void {
+	// Capped so a tab that was in the background doesn't have to catch up.
+	const elapsed = Math.min(seconds, 0.05);
+	const steps = Math.ceil(elapsed / SUBSTEP);
+	const dt = steps > 0 ? elapsed / steps : 0;
+
+	for (let i = 0; i < steps; i++) {
+		const target = walker.airborne ? 0 : WEIGHT;
+		walker.sagVelocity += (STIFFNESS * (target - walker.sag) - DAMPING * walker.sagVelocity) * dt;
+		walker.sag += walker.sagVelocity * dt;
+
+		if (!walker.airborne) continue;
+		walker.velocity += GRAVITY * dt;
+		walker.feet += walker.velocity * dt;
+		if (walker.velocity > 0 && walker.feet >= walker.sag + vibration) {
+			walker.airborne = false;
+			walker.sagVelocity = walker.velocity * 0.6;
+			walker.velocity = 0;
+		}
+	}
+
+	if (walker.airborne) return;
+	walker.feet = walker.sag + vibration;
+
+	if (walker.pause > 0) {
+		walker.pause -= elapsed;
+		// Sometimes the walker changes its mind.
+		if (walker.pause <= 0 && random() < 0.35) walker.direction = walker.direction === 1 ? -1 : 1;
+		return;
+	}
+
+	walker.untilPause -= elapsed;
+	if (walker.untilPause <= 0) {
+		walker.pause = 1.2 + random() * 1.6;
+		walker.untilPause = 7 + random() * 7;
+		return;
+	}
+
+	walker.x += walker.direction * SPEED * elapsed;
+	walker.stride += STRIDE * elapsed;
+
+	const margin = Math.max(28, width * 0.06);
+	if (walker.x > width - margin) walker.direction = -1;
+	if (walker.x < margin) walker.direction = 1;
+}
+
+/** Whether a point is on the walker, with some room for fingers. */
+export function hitsWalker(walker: Walker, x: number, heightAboveString: number): boolean {
+	return Math.hypot(x - walker.x, heightAboveString + walker.feet - 23) < 32;
+}
+
+/** Draws the walker with its feet at the given height, in the current stroke and fill color. */
+export function drawWalker(ctx: CanvasRenderingContext2D, walker: Walker, y: number): void {
+	const line = (...points: [number, number][]) => {
+		ctx.beginPath();
+		for (const [px, py] of points) ctx.lineTo(px, py);
+		ctx.stroke();
+	};
+	const dot = (x: number, y: number, radius: number) => {
+		ctx.beginPath();
+		ctx.arc(x, y, radius, 0, Math.PI * 2);
+		ctx.fill();
+	};
+
+	const walking = !walker.airborne && walker.pause <= 0;
+	const step = walker.airborne ? 0.9 : walking ? Math.sin(walker.stride) : 0.25;
+	// The arms keep balance: they swing while walking and when the string moves.
+	const balance = Math.sin(walker.stride / 2) * 3 + walker.sagVelocity * 0.04;
+	const arms = walker.airborne ? [-41, -41] : [-29 + balance, -29 - balance];
+
+	ctx.save();
+	ctx.translate(walker.x, y);
+	ctx.scale(walker.direction, 1);
+	ctx.rotate(walker.airborne ? 0 : balance * 0.015);
+	ctx.lineWidth = 1.7;
+	ctx.lineCap = 'round';
+	ctx.lineJoin = 'round';
+
+	for (const side of [1, -1]) {
+		const foot = side * step * 7;
+		line([0, -17], [3 + side * step * 3, -9], [foot, 0], [foot + 3, 0]);
+	}
+	line([0, -17], [1, -33]);
+	line([-13, arms[0]], [1, -30], [14, arms[1]]);
+
+	dot(2, -40, 5.5);
+	// Curls
+	dot(-3, -42, 2.7);
+	dot(-0.5, -46, 2.7);
+	dot(4, -46.5, 2.7);
+	dot(7.3, -43, 2.5);
+	ctx.restore();
+}

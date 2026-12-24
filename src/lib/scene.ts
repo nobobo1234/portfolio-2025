@@ -6,6 +6,7 @@ export interface Scene {
 	/** Pointer position in canvas pixels, only while the scene is playing. */
 	pointerMove?(x: number, y: number, now: number): void;
 	pointerEnd?(): void;
+	pointerDown?(x: number, y: number): void;
 }
 
 /**
@@ -71,12 +72,22 @@ export function playScene(canvas: HTMLCanvasElement, scene: Scene): () => void {
 		const rect = canvas.getBoundingClientRect();
 		scene.pointerMove?.(e.clientX - rect.left, e.clientY - rect.top, performance.now());
 	};
+	const onPointerDown = (e: PointerEvent) => {
+		if (!playing) return;
+		const rect = canvas.getBoundingClientRect();
+		scene.pointerDown?.(e.clientX - rect.left, e.clientY - rect.top);
+	};
 	const onPointerEnd = () => scene.pointerEnd?.();
 
 	resize.observe(canvas);
 	visibility.observe(canvas);
 	reducedMotion.addEventListener('change', update, { signal });
 	window.addEventListener('pointermove', onPointerMove, { passive: true, signal });
+	window.addEventListener('pointerdown', onPointerDown, { passive: true, signal });
+	// A lifted finger is gone, while a mouse is still there after a click.
+	window.addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && onPointerEnd(), {
+		signal
+	});
 	window.addEventListener('pointercancel', onPointerEnd, { signal });
 	document.documentElement.addEventListener('pointerleave', onPointerEnd, { signal });
 

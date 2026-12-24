@@ -10,8 +10,11 @@ De logincontrole voor alles onder `/admin` zit op één plek: `src/hooks.server.
 
 - Vijf dunne warmgrijze lijnen onder de tekst, als een notenbalk. Altijd aanwezig; sneeuw valt ervoor.
 - De muis trekt een snaar mee en laat hem na 22px los, waarna hij uittrilt.
-- Zonder muis klinkt er elke paar seconden zacht een snaar, zodat er ook op mobiel iets beweegt.
-- Minder beweging ingesteld: stilstaande rechte lijnen.
+- De snaren klinken één keer bij het laden en daarna alleen door de bezoeker of het poppetje.
+- Tikken op een snaar laat hem trillen, zodat ze ook zonder muis te bespelen zijn.
+- Op de bovenste snaar loopt een klein poppetje als koorddanser. De snaar buigt door onder zijn gewicht.
+  Het springt als je erop klikt of als de snaar losschiet, en blijft bewust op deze ene plek.
+- Minder beweging ingesteld: stilstaande lijnen met een stilstaand poppetje.
 - Gekozen voor een gedempte veer per snaar. Een volledige golfsimulatie viel af: meer rekenwerk,
   nauwelijks zichtbaar verschil.
 
