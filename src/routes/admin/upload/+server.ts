@@ -30,8 +30,8 @@ export const GET: RequestHandler = async () => {
  * Accepts a multipart/form-data request with a single `file` field.
  * Validates, re-encodes, and persists the image via processAndSaveImage.
  *
- * Protected automatically: hooks.server.ts redirects any unauthenticated
- * request to /admin/* to /login before this handler runs.
+ * Protected automatically: hooks.server.ts answers any unauthenticated
+ * request to /admin/* with a 404 before this handler runs.
  *
  * Response (200): { url: string }   – public path, e.g. /uploads/abc.jpg
  * Response (400): { error: string } – validation or I/O failure

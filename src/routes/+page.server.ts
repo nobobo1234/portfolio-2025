@@ -9,7 +9,7 @@ export const load: PageServerLoad = async () => {
 			loadNormalizedHomeContent(),
 			prisma.project.findMany({
 				where: { visible: true },
-				orderBy: { createdAt: 'asc' },
+				orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
 				select: {
 					slug: true,
 					title: true,

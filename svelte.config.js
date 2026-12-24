@@ -30,7 +30,8 @@ const config = {
                 'base-uri': ['self'],
                 'script-src': ['self'],
                 'style-src': ['self'],
-                'img-src': ['self', 'data:'],
+                // blob: is for previews of images that are about to be uploaded in the admin.
+                'img-src': ['self', 'data:', 'blob:'],
                 'object-src': ['none'],
                 'frame-ancestors': ['none'],
                 'form-action': ['self']

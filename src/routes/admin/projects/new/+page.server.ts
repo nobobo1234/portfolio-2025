@@ -49,8 +49,7 @@ export const actions: Actions = {
 		if (!parsed.success) {
 			const first = parsed.error.issues[0];
 			return fail(400, {
-				error: `${first.path.join('.')}: ${first.message}`,
-				values: rawFields as Record<string, string>
+				error: `${first.path.join('.')}: ${first.message}`
 			});
 		}
 
@@ -59,8 +58,7 @@ export const actions: Actions = {
 			rawContent = JSON.parse(parsed.data.content);
 		} catch {
 			return fail(400, {
-				error: 'Content is not valid JSON.',
-				values: rawFields as Record<string, string>
+				error: 'Content is not valid JSON.'
 			});
 		}
 
@@ -68,10 +66,12 @@ export const actions: Actions = {
 		if (!parsedContent.success) {
 			const first = parsedContent.error.issues[0];
 			return fail(400, {
-				error: `Content: ${first.path.join('.')} — ${first.message}`,
-				values: rawFields as Record<string, string>
+				error: `Content: ${first.path.join('.')} — ${first.message}`
 			});
 		}
+
+		// New projects go to the end of the list.
+		const last = await prisma.project.aggregate({ _max: { position: true } });
 
 		await prisma.project.create({
 			data: {
@@ -85,10 +85,11 @@ export const actions: Actions = {
 				demoUrl: parsed.data.demoUrl,
 				githubUrl: parsed.data.githubUrl ?? null,
 				bannerImgUrl: bannerImgUrl,
-				technology: parsed.data.technology
+				technology: parsed.data.technology,
+				position: (last._max.position ?? -1) + 1
 			}
 		});
 
-		redirect(303, `/admin`);
+		redirect(303, '/admin/projects');
 	}
 };

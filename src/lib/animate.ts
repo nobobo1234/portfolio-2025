@@ -100,6 +100,24 @@ export const animate: Action<Element, AnimationOptions> = (
 };
 
 /**
+ * Slides an element in sideways while scrolling, from an offset in percent of its own width.
+ * Only on phones, and not for visitors who prefer reduced motion.
+ */
+export const slideFrom: Action<Element, number> = (node, xPercent) => {
+	const media = gsap.matchMedia();
+
+	media.add('(max-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+		gsap.from(node, {
+			xPercent,
+			ease: 'none',
+			scrollTrigger: { trigger: node, start: 'top bottom', end: 'center center', scrub: true }
+		});
+	});
+
+	return { destroy: () => media.revert() };
+};
+
+/**
  * Svelte action shorthand for a GSAP "from" tween.
  */
 export const aniFrom: Action<Element, AnimationOptions> = (

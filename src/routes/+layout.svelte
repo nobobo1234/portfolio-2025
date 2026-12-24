@@ -14,6 +14,8 @@
 
 	gsap.registerPlugin(ScrollTrigger, SplitText);
 
+	const isAdminPath = (pathname = '') => pathname === '/admin' || pathname.startsWith('/admin/');
+
 	let lenis: Lenis;
 	const scrollPositions = new SvelteMap<string, number>();
 
@@ -57,6 +59,8 @@
 	// Enable the View Transition API
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
+		// Switching tabs in the admin should be instant.
+		if (isAdminPath(navigation.from?.url.pathname) && isAdminPath(navigation.to?.url.pathname)) return;
 
 		return new Promise((resolve) => {
 			const transition = document.startViewTransition(async () => {
@@ -169,6 +173,7 @@
 
 	let { children, data } = $props();
     let isAdmin = $derived(!!data.user);
+    let inAdmin = $derived(isAdminPath(page.url.pathname));
 </script>
 
 <svelte:head>
@@ -180,13 +185,15 @@
 
 <div class="app">
 	<main>
-		<Header />
+		{#if !inAdmin}
+			<Header />
+		{/if}
 		{@render children()}
 	</main>
 
 	<footer></footer>
 
-    {#if isAdmin}
+    {#if isAdmin && !inAdmin}
         <AdminBubble />
     {/if}
 </div>
@@ -223,6 +230,7 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-        overflow: hidden;
+		/* Clip instead of hidden: hidden would stop position: sticky from working inside */
+		overflow: clip;
 	}
 </style>

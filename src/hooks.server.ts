@@ -1,4 +1,4 @@
-import { redirect, type Handle } from '@sveltejs/kit';
+import { error, redirect, type Handle } from '@sveltejs/kit';
 import crypto from 'node:crypto';
 import { prisma } from '$lib/server/prisma';
 
@@ -57,6 +57,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 				event.cookies.set(SESSION_COOKIE_NAME, sessionToken, getSessionCookieOptions(newExpiresAt));
 			}
 		}
+	}
+
+	// The one place that guards everything under /admin: pages, form actions and endpoints.
+	if (event.route.id?.startsWith('/admin') && !isAuthenticated) {
+		error(404);
 	}
 
 	if (event.url.pathname === '/login' && isAuthenticated) {
