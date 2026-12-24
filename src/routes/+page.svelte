@@ -7,6 +7,7 @@
 	import ScrubLine from '$components/ScrubLine.svelte';
 	import ArticleTitle from '$components/ArticleTitle.svelte';
 	import Snow from '$components/Snow.svelte';
+	import Strings from '$components/Strings.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -51,6 +52,7 @@
 </svelte:head>
 
 <header class="header">
+	<Strings />
 	<Snow />
 	<h2
 		use:aniFrom={{
@@ -115,8 +117,9 @@
 		along the way
 	</SmallTitle>
 	<div class="projects-list">
-		{#each data.projects as p (p.slug)}
+		{#each data.projects as p, index (p.slug)}
 			<Project
+				{index}
 				name={p.title}
 				slug={p.slug}
 				subtitle={p.subtitle}
@@ -338,7 +341,7 @@
 		justify-content: center;
 		flex-direction: column;
 
-		/* Above the snow */
+		/* Above the strings and the snow */
 		h2,
 		h4 {
 			position: relative;

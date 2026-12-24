@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { aniFrom } from '$lib/animate';
+	import { aniFrom, slideFrom } from '$lib/animate';
 	import { titleSize } from '$lib/title-size';
 	import { buildProjectTransitionClasses } from '$lib/view-transition';
 
@@ -10,9 +10,13 @@
 		type: string;
 		img: string;
 		slug: string;
+		/** Position in the list; decides the side and the size of the image. */
+		index: number;
 	}
 
-	let { name, subtitle, year, type, img, slug }: Props = $props();
+	let { name, subtitle, year, type, img, slug, index }: Props = $props();
+	let flipped = $derived(index % 2 === 1);
+	let size = $derived((['regular', 'small', 'large'] as const)[index % 3]);
 	let transitionClasses = $derived(buildProjectTransitionClasses(slug));
 
 	function handleClick(e: MouseEvent & { currentTarget: HTMLAnchorElement }) {
@@ -21,7 +25,7 @@
 	}
 </script>
 
-<div class="project">
+<div class="project project--{size}" class:project--flipped={flipped}>
 	<div
 		class="project__text"
 		use:aniFrom={{ opacity: 0, y: -40, duration: 1, scrollTrigger: { start: 'top 80%' } }}
@@ -47,12 +51,16 @@
 		data-sveltekit-preload-data="hover"
 		use:aniFrom={{ opacity: 0, y: 40, duration: 1, scrollTrigger: { start: 'top 80%' } }}
 	>
-		<img class="project__img" src={img} alt={`Screenshot: ${name}`} />
+		<img
+			class="project__img"
+			src={img}
+			alt={`Screenshot: ${name}`}
+			use:slideFrom={flipped ? 8 : -8}
+		/>
 	</a>
 </div>
 
 <style lang="scss">
-	/* ... (Layout styles remain the same) ... */
 	.project {
 		display: flex;
 		gap: 6rem;
@@ -69,21 +77,25 @@
 		justify-content: start;
 	}
 	@media (min-width: 769px) {
-		.project:nth-of-type(2n) .project__ss {
+		.project--flipped .project__ss {
 			order: -1;
+		}
+		.project--small .project__ss {
+			flex-basis: 44%;
+		}
+		.project--large .project__ss {
+			flex-basis: 60%;
 		}
 	}
 	.project__text {
 		display: flex;
-		width: 45%;
+		flex: 1;
+		min-width: 0;
 		flex-direction: column;
 		justify-content: center;
 		row-gap: 0.7rem;
 		/* Lets the title size follow the width of this column */
 		container-type: inline-size;
-		@media (max-width: 768px) {
-			width: 100%;
-		}
 	}
 	.project__title {
 		font-family: var(--font-serif);
@@ -108,10 +120,16 @@
 		width: fit-content;
 	}
 	.project__ss {
-		width: 55%;
+		flex: 0 0 52%;
 		display: block;
+		/* On a phone the image hangs 15% off the screen, alternating between left and right */
 		@media (max-width: 768px) {
-			width: 100%;
+			flex-basis: auto;
+			width: 100vw;
+			margin-left: calc(-2rem - 15vw);
+			.project--flipped & {
+				margin-left: calc(-2rem + 15vw);
+			}
 		}
 	}
 	.project__img {

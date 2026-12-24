@@ -1,0 +1,90 @@
+export interface GuitarString {
+	/** Resting height in px. */
+	y: number;
+	/** Where along the string it bends, and how far, in px. */
+	bendX: number;
+	offset: number;
+	velocity: number;
+	/** The pointer is pulling the string along. */
+	held: boolean;
+	/** Vibrations per second. */
+	frequency: number;
+	thickness: number;
+}
+
+export interface Point {
+	x: number;
+	y: number;
+}
+
+/** How far a string can be pulled before it slips off the pointer. */
+export const MAX_BEND = 22;
+
+const COUNT = 5;
+const SPACING = 16;
+const CENTER = 0.8;
+const DAMPING = 1.8;
+const SUBSTEP = 1 / 240;
+
+/** Five strings in the lower part of the area, spaced like a staff. Lower strings are thicker. */
+export function createStrings(width: number, height: number): GuitarString[] {
+	return Array.from({ length: COUNT }, (_, i) => ({
+		// Half pixels keep a one-pixel line sharp.
+		y: Math.round(height * CENTER + (i - (COUNT - 1) / 2) * SPACING) + 0.5,
+		bendX: width / 2,
+		offset: 0,
+		velocity: 0,
+		held: false,
+		frequency: 5 - i * 0.45,
+		thickness: 0.8 + i * 0.15
+	}));
+}
+
+export function pluck(string: GuitarString, x: number, offset: number): void {
+	string.held = false;
+	string.bendX = x;
+	string.offset = offset;
+	string.velocity = 0;
+}
+
+/** Pulls along every string the pointer crosses, and lets go of those pulled too far. */
+export function movePointer(strings: GuitarString[], from: Point | null, to: Point): void {
+	for (const string of strings) {
+		const crossed = from !== null && from.y < string.y !== to.y < string.y;
+		if (!string.held && !crossed) continue;
+
+		const pull = to.y - string.y;
+		if (Math.abs(pull) > MAX_BEND) {
+			pluck(string, to.x, Math.sign(pull) * MAX_BEND);
+		} else {
+			string.held = true;
+			string.bendX = to.x;
+			string.offset = pull;
+			string.velocity = 0;
+		}
+	}
+}
+
+export function releaseStrings(strings: GuitarString[]): void {
+	for (const string of strings) string.held = false;
+}
+
+/** Lets loose strings vibrate as damped springs, mutating them in place. */
+export function stepStrings(strings: GuitarString[], seconds: number): void {
+	// Capped so a tab that was in the background doesn't have to catch up.
+	const steps = Math.ceil(Math.min(seconds, 0.05) / SUBSTEP);
+
+	for (const string of strings) {
+		if (string.held) continue;
+		const stiffness = (2 * Math.PI * string.frequency) ** 2;
+
+		for (let i = 0; i < steps; i++) {
+			string.velocity -= (stiffness * string.offset + 2 * DAMPING * string.velocity) * SUBSTEP;
+			string.offset += string.velocity * SUBSTEP;
+		}
+		if (Math.abs(string.offset) < 0.02 && Math.abs(string.velocity) < 0.5) {
+			string.offset = 0;
+			string.velocity = 0;
+		}
+	}
+}
