@@ -126,6 +126,7 @@
 				year={p.year}
 				type={p.technology}
 				img={p.bannerImgUrl}
+				focus={p.bannerFocus}
 			/>
 		{:else}
 			<p class="projects-empty">No projects yet.</p>
@@ -324,9 +325,9 @@
 		display: flex;
 		width: 100%;
 		flex-direction: column;
-		gap: 8rem;
+		gap: 11rem;
 		@media (max-width: 768px) {
-			gap: 4rem;
+			gap: 6rem;
 		}
 	}
 

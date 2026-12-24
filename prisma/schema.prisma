@@ -67,6 +67,8 @@ model Project {
     visible      Boolean @default(true)
     // Order on the homepage, lowest first.
     position     Int     @default(0)
+    // Side of the banner that stays in view when it is cropped: left, center or right.
+    bannerFocus  String  @default("center")
 }
 
 model Blog {

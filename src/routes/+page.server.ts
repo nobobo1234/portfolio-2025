@@ -16,6 +16,7 @@ export const load: PageServerLoad = async () => {
 					subtitle: true,
 					year: true,
 					bannerImgUrl: true,
+					bannerFocus: true,
 					technology: true
 				}
 			}),
