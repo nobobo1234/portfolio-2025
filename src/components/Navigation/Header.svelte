@@ -17,6 +17,7 @@
     let isMobileMenuOpen = $state(false);
 
     let isDark = $derived(page.url.pathname.startsWith('/blog/'));
+    let isHome = $derived(page.url.pathname === '/');
 
     let flipRunning = false;
 
@@ -149,6 +150,7 @@
     class:is-condensed={isCondensed}
     class:is-mobile={isMobile}
     class:is-dark={isDark}
+    class:is-home={isHome}
     class:is-mobile-menu-open={isMobileMenuOpen}
     bind:this={navEl}
     bind:offsetHeight={navHeight}
@@ -194,8 +196,6 @@
 <style>
 	.nav {
 		padding: 0 3rem;
-		max-width: 120rem;
-		margin: 0 auto;
 		width: 100%;
 		z-index: 20;
 		position: absolute;
@@ -219,6 +219,8 @@
 			gap: 0;
 			padding: 0;
 			margin: 0;
+			/* Starts transparent, otherwise a black border flashes while it transitions in */
+			border: 1px solid transparent;
             transition: all 0.3s ease;
 		}
 
@@ -269,6 +271,11 @@
     .nav.is-mobile .nav__short:not(.hamburger-logo) {
         display: none;
     }
+
+	/* Lets the snow in the hero fall behind the navigation. */
+	.nav.is-home {
+		background-color: transparent;
+	}
 
 	.nav.is-dark:not(.is-condensed) {
 		background-color: var(--color-bg-dark);

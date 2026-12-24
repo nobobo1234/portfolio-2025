@@ -45,7 +45,7 @@
 	</div>
 
 	<div class="content-container">
-		<CloseButton top="3rem" right="3rem" color="black" />
+		<CloseButton />
 
 		<header class="project-header">
 			<h1 class={transitionClasses.titleClass}>
