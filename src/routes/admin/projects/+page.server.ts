@@ -9,7 +9,15 @@ export const load: PageServerLoad = async () => {
 	return {
 		projects: await prisma.project.findMany({
 			orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
-			select: { id: true, slug: true, title: true, year: true, bannerImgUrl: true, visible: true }
+			select: {
+				id: true,
+				slug: true,
+				title: true,
+				year: true,
+				bannerImgUrl: true,
+				featured: true,
+				visible: true
+			}
 		})
 	};
 };

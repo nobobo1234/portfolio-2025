@@ -91,7 +91,7 @@
 	.project__img {
 		display: block;
 		width: 100%;
-		aspect-ratio: 7 / 4;
+		aspect-ratio: 5 / 2;
 		max-height: 80vh;
 		object-fit: cover;
 		object-position: top;

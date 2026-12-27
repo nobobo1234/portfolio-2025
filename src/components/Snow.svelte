@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { playScene } from '$lib/scene';
-	import { createFlakes, isSnowSeason, stepFlakes, type Flake, type Wind } from '$lib/snow';
+	import {
+		createFlakes,
+		isSnowSeason,
+		stepFlakes,
+		type Flake,
+		type Land,
+		type Wind
+	} from '$lib/snow';
+
+	let { land }: { land?: Land } = $props();
 
 	// Decided in the browser, so it follows the visitor's date.
 	let active = $state(false);
@@ -18,7 +27,7 @@
 		let wind: Wind | null = null;
 		let lastMove = 0;
 
-		const stop = playScene(canvas, {
+		return playScene(canvas, {
 			resize(w, h) {
 				width = w;
 				height = h;
@@ -27,7 +36,7 @@
 			step(seconds, now) {
 				// No recent movement means the pointer is still, so there is no wind.
 				if (now - lastMove > 80) wind = null;
-				stepFlakes(flakes, seconds, width, height, wind);
+				stepFlakes(flakes, seconds, width, height, wind, land);
 			},
 			draw(ctx) {
 				ctx.fillStyle = color;
@@ -51,8 +60,6 @@
 				lastMove = now;
 			}
 		});
-
-		return { destroy: stop };
 	}
 </script>
 

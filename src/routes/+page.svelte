@@ -4,8 +4,10 @@
 	import Underlined from '$components/Underlined.svelte';
 	import SmallTitle from '$components/SmallTitle.svelte';
 	import Project from '$components/Project.svelte';
+	import BSide from '$components/BSide.svelte';
 	import ScrubLine from '$components/ScrubLine.svelte';
 	import ArticleTitle from '$components/ArticleTitle.svelte';
+	import Contact from '$components/Contact.svelte';
 	import Snow from '$components/Snow.svelte';
 	import Strings from '$components/Strings.svelte';
 	import type { PageProps } from './$types';
@@ -13,6 +15,14 @@
 	let { data }: PageProps = $props();
 
 	let tl = gsap.timeline();
+	let strings = $state<Strings>();
+
+	// A fixed time zone gives the server and the browser the same month.
+	const postDate = new Intl.DateTimeFormat('en-US', {
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'Europe/Amsterdam'
+	});
 
 	const safeJsonLd = (obj: unknown) =>
 		JSON.stringify(obj).replace(/<\/script>/gi, '<\\/script>');
@@ -52,8 +62,8 @@
 </svelte:head>
 
 <header class="header">
-	<Strings />
-	<Snow />
+	<Strings bind:this={strings} />
+	<Snow land={(flake, fromY) => strings?.catchFlake(flake, fromY) ?? false} />
 	<h2
 		use:aniFrom={{
 			tl: tl,
@@ -128,19 +138,32 @@
 				img={p.bannerImgUrl}
 				focus={p.bannerFocus}
 			/>
-		{:else}
-			<p class="projects-empty">No projects yet.</p>
 		{/each}
 	</div>
+	{#if data.bSides.length > 0}
+		<div class="b-sides">
+			<SmallTitle>b-sides</SmallTitle>
+			<ul>
+				{#each data.bSides as p (p.slug)}
+					<BSide name={p.title} slug={p.slug} year={p.year} img={p.bannerImgUrl} />
+				{/each}
+			</ul>
+		</div>
+	{:else if data.projects.length === 0}
+		<p class="projects-empty">No projects yet.</p>
+	{/if}
 </section>
 
 <section id="writings" class="writings">
 	<SmallTitle>writings</SmallTitle>
 	{#each data.blogs as post (post.slug)}
 		<ArticleTitle
-			date={post.publishedAt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')}
+			title={post.title}
 			slug={post.slug}
-		>{post.title}</ArticleTitle>
+			date={postDate.format(post.publishedAt)}
+			minutes={post.minutes}
+			length={post.length}
+		/>
 	{:else}
 		<p class="writings-empty">No posts yet.</p>
 	{/each}
@@ -148,8 +171,7 @@
 
 <section class="contact" id="contact">
 	<SmallTitle>contact</SmallTitle>
-	<h2 class="contact__title">Let's make something that sounds like you</h2>
-	<h2 class="contact__mail"><a href="mailto:{data.contactEmail}">{data.contactEmail}</a></h2>
+	<Contact email={data.contactEmail} />
     <hr>
     <div class="contact__cta">
         <div>
@@ -178,38 +200,6 @@
 
 	.contact {
 		padding-top: 0rem;
-		&__title {
-			font-size: 3rem;
-			margin-bottom: 2rem;
-
-			/* Responsive Font */
-			@media (max-width: 768px) {
-				font-size: 2rem;
-			}
-		}
-
-		&__mail {
-			font-size: 2.5rem;
-			font-weight: 400;
-			/* Prevent overflow on small screens */
-			word-break: break-all;
-			@media (max-width: 768px) {
-				font-size: 1.5rem;
-			}
-
-            a {
-                color: inherit;
-                text-decoration: none;
-                border-bottom: 1px solid currentColor;
-                padding-bottom: 2px;
-                transition: opacity 0.2s ease;
-
-                &:hover {
-                    opacity: 0.5;
-                }
-            }
-		}
-
         &__cta {
             margin-top: 2rem;
             font-size: 1.2rem;
@@ -325,9 +315,21 @@
 		display: flex;
 		width: 100%;
 		flex-direction: column;
-		gap: 11rem;
+		gap: 9rem;
 		@media (max-width: 768px) {
 			gap: 6rem;
+		}
+	}
+
+	.b-sides {
+		margin-top: 9rem;
+		@media (max-width: 768px) {
+			margin-top: 6rem;
+		}
+
+		ul {
+			margin-top: -2.5rem;
+			padding: 0;
 		}
 	}
 

@@ -61,6 +61,18 @@ test('a pointer that is still, or exactly on a flake, is harmless', () => {
 	assert.ok(Number.isFinite(hit.x) && Number.isFinite(hit.y));
 });
 
+test('a flake that lands starts again at the top', () => {
+	const landing = flake();
+	const heights: number[] = [];
+	stepFlakes([landing], 0.05, 500, 500, null, (at, fromY) => heights.push(fromY, at.y) > 0);
+	assert.deepEqual(heights, [100, 101]);
+	assert.equal(landing.y, -2);
+
+	const passing = flake();
+	stepFlakes([passing], 0.05, 500, 500, null, () => false);
+	assert.equal(passing.y, 101);
+});
+
 test('a long pause does not make flakes jump', () => {
 	const paused = flake();
 	stepFlakes([paused], 3600, 500, 500, null);

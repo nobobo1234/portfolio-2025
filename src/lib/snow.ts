@@ -53,13 +53,17 @@ export function createFlakes(width: number, height: number, random = Math.random
 	});
 }
 
+/** Decides whether a flake that fell from a height to where it is now has landed on something. */
+export type Land = (flake: Flake, fromY: number) => boolean;
+
 /** Moves every flake forward by `seconds`, mutating them in place. */
 export function stepFlakes(
 	flakes: Flake[],
 	seconds: number,
 	width: number,
 	height: number,
-	wind: Wind | null
+	wind: Wind | null,
+	land?: Land
 ): void {
 	// Capped so flakes don't jump after the tab has been in the background.
 	const dt = Math.min(Math.max(seconds, 0), MAX_STEP);
@@ -81,6 +85,7 @@ export function stepFlakes(
 			}
 		}
 
+		const fromY = flake.y;
 		flake.phase += dt * 0.8;
 		flake.x += (Math.sin(flake.phase) * flake.sway + flake.pushX) * dt;
 		flake.y += (flake.fall + flake.pushY) * dt;
@@ -88,6 +93,11 @@ export function stepFlakes(
 		flake.pushY *= fade;
 
 		const { radius } = flake;
+		if (land?.(flake, fromY)) {
+			// It stays behind; a new one starts falling somewhere else.
+			flake.y = -radius;
+			flake.x = Math.random() * width;
+		}
 		if (flake.y > height + radius || flake.y < -radius) flake.y = -radius;
 		if (flake.x > width + radius) flake.x = -radius;
 		else if (flake.x < -radius) flake.x = width + radius;

@@ -16,7 +16,8 @@ const UpdateProjectSchema = z.object({
 	demoUrl: z.string().min(1).max(500),
 	githubUrl: z.string().max(500).optional(),
 	technology: z.string().min(1).max(400),
-	bannerFocus: z.enum(BANNER_FOCUS)
+	bannerFocus: z.enum(BANNER_FOCUS),
+	featured: z.enum(['true', 'false']).transform((value) => value === 'true')
 });
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -106,7 +107,8 @@ export const actions: Actions = {
 				githubUrl: parsed.data.githubUrl ?? null,
 				bannerImgUrl,
 				technology: parsed.data.technology,
-				bannerFocus: parsed.data.bannerFocus
+				bannerFocus: parsed.data.bannerFocus,
+				featured: parsed.data.featured
 			}
 		});
 

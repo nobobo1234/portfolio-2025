@@ -11,11 +11,15 @@ export interface Scene {
 
 /**
  * Plays a scene on a canvas that fills its container. Pauses while the canvas is off screen and
- * shows a still image to visitors who prefer reduced motion. Returns a function that stops it.
+ * shows a still image to visitors who prefer reduced motion. The result can be returned from a
+ * Svelte action; `redraw` updates the still image.
  */
-export function playScene(canvas: HTMLCanvasElement, scene: Scene): () => void {
+export function playScene(
+	canvas: HTMLCanvasElement,
+	scene: Scene
+): { destroy: () => void; redraw: () => void } {
 	const ctx = canvas.getContext('2d');
-	if (!ctx) return () => {};
+	if (!ctx) return { destroy: () => {}, redraw: () => {} };
 
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const controller = new AbortController();
@@ -91,10 +95,13 @@ export function playScene(canvas: HTMLCanvasElement, scene: Scene): () => void {
 	window.addEventListener('pointercancel', onPointerEnd, { signal });
 	document.documentElement.addEventListener('pointerleave', onPointerEnd, { signal });
 
-	return () => {
-		cancelAnimationFrame(frame);
-		resize.disconnect();
-		visibility.disconnect();
-		controller.abort();
+	return {
+		destroy() {
+			cancelAnimationFrame(frame);
+			resize.disconnect();
+			visibility.disconnect();
+			controller.abort();
+		},
+		redraw: draw
 	};
 }

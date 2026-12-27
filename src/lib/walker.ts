@@ -109,19 +109,34 @@ export function hitsWalker(walker: Walker, x: number, heightAboveString: number)
 	return Math.hypot(x - walker.x, heightAboveString + walker.feet - 23) < 32;
 }
 
-/** Draws the walker with its feet at the given height, in the current stroke and fill color. */
-export function drawWalker(ctx: CanvasRenderingContext2D, walker: Walker, y: number): void {
-	const line = (...points: [number, number][]) => {
-		ctx.beginPath();
-		for (const [px, py] of points) ctx.lineTo(px, py);
-		ctx.stroke();
-	};
+function line(ctx: CanvasRenderingContext2D, ...points: [number, number][]): void {
+	ctx.beginPath();
+	for (const [x, y] of points) ctx.lineTo(x, y);
+	ctx.stroke();
+}
+
+function drawHead(ctx: CanvasRenderingContext2D): void {
 	const dot = (x: number, y: number, radius: number) => {
 		ctx.beginPath();
 		ctx.arc(x, y, radius, 0, Math.PI * 2);
 		ctx.fill();
 	};
+	dot(2, -40, 5.5);
+	// Curls
+	dot(-3, -42, 2.7);
+	dot(-0.5, -46, 2.7);
+	dot(4, -46.5, 2.7);
+	dot(7.3, -43, 2.5);
+}
 
+function setPen(ctx: CanvasRenderingContext2D): void {
+	ctx.lineWidth = 1.7;
+	ctx.lineCap = 'round';
+	ctx.lineJoin = 'round';
+}
+
+/** Draws the walker with its feet at the given height, in the current stroke and fill color. */
+export function drawWalker(ctx: CanvasRenderingContext2D, walker: Walker, y: number): void {
 	const walking = !walker.airborne && walker.pause <= 0;
 	const step = walker.airborne ? 0.9 : walking ? Math.sin(walker.stride) : 0.25;
 	// The arms keep balance: they swing while walking and when the string moves.
@@ -132,22 +147,40 @@ export function drawWalker(ctx: CanvasRenderingContext2D, walker: Walker, y: num
 	ctx.translate(walker.x, y);
 	ctx.scale(walker.direction, 1);
 	ctx.rotate(walker.airborne ? 0 : balance * 0.015);
-	ctx.lineWidth = 1.7;
-	ctx.lineCap = 'round';
-	ctx.lineJoin = 'round';
+	setPen(ctx);
 
 	for (const side of [1, -1]) {
 		const foot = side * step * 7;
-		line([0, -17], [3 + side * step * 3, -9], [foot, 0], [foot + 3, 0]);
+		line(ctx, [0, -17], [3 + side * step * 3, -9], [foot, 0], [foot + 3, 0]);
 	}
-	line([0, -17], [1, -33]);
-	line([-13, arms[0]], [1, -30], [14, arms[1]]);
+	line(ctx, [0, -17], [1, -33]);
+	line(ctx, [-13, arms[0]], [1, -30], [14, arms[1]]);
+	drawHead(ctx);
+	ctx.restore();
+}
 
-	dot(2, -40, 5.5);
-	// Curls
-	dot(-3, -42, 2.7);
-	dot(-0.5, -46, 2.7);
-	dot(4, -46.5, 2.7);
-	dot(7.3, -43, 2.5);
+/** Draws the same figure sitting on the string at the given height, dangling its legs. */
+export function drawSeated(
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	time: number,
+	waving: boolean
+): void {
+	const swing = Math.sin(time * 1.7) * 2.5;
+
+	ctx.save();
+	// The hips, 17px above the feet of the standing figure, rest on the string.
+	ctx.translate(x, y + 16);
+	ctx.scale(-1, 1);
+	setPen(ctx);
+
+	line(ctx, [0, -17], [9, -16], [10 + swing, -5], [13 + swing, -5]);
+	line(ctx, [0, -17], [8, -15], [8 - swing, -3], [11 - swing, -3]);
+	line(ctx, [0, -17], [1, -33]);
+	line(ctx, [1, -30], [-7, -18]);
+	if (waving) line(ctx, [1, -30], [10, -38], [13 + Math.sin(time * 14) * 4, -48]);
+	else line(ctx, [1, -30], [8, -22]);
+	drawHead(ctx);
 	ctx.restore();
 }

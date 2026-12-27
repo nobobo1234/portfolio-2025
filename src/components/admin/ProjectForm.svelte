@@ -18,6 +18,7 @@
 			githubUrl: string | null;
 			bannerImgUrl: string;
 			bannerFocus: string;
+			featured: boolean;
 			content: string;
 		};
 		error?: string;
@@ -82,6 +83,17 @@
 	</section>
 
 	<section class="admin-section">
+		<h2>Homepage</h2>
+		<label class="admin-field">
+			<span>Show as</span>
+			<select name="featured" value={String(project?.featured ?? true)} onchange={form.touch}>
+				<option value="true">Large project</option>
+				<option value="false">B-side, a line in the list below the large projects</option>
+			</select>
+		</label>
+	</section>
+
+	<section class="admin-section">
 		<h2>Details</h2>
 		<div class="admin-fields">
 			{@render field('client', 'Client', project?.client ?? '', 200)}
@@ -111,7 +123,7 @@
 			{#if banner}
 				<img class="banner banner--{focus}" src={banner} alt="Banner as cropped on a phone" />
 				<p class="admin-hint">
-					This is how a phone crops it. A wide screen shows almost all of it.
+					This is how a phone crops it. A wide screen shows the top part over the full width.
 				</p>
 			{/if}
 			<label class="admin-field">
