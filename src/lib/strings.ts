@@ -61,24 +61,28 @@ export function offsetAt(string: GuitarString, x: number, width: number): number
 	return 4 * t * (1 - t) * offset;
 }
 
-/** Draws the string with a weight on it that pulls it down at one point. */
-export function drawLoadedString(
-	ctx: CanvasRenderingContext2D,
-	string: GuitarString,
-	width: number,
-	weightX: number,
-	sag: number
-) {
+/** How much of a weight's pull reaches a given x: 1 at the weight itself, 0 at both ends. */
+export function pullAt(x: number, weightX: number, width: number): number {
 	const at = Math.min(Math.max(weightX, 1), width - 1);
-	const points = new Set([0, at, width]);
-	for (let x = 0; x < width; x += 24) points.add(x);
+	return x < at ? x / at : (width - x) / (width - at);
+}
 
-	ctx.lineWidth = string.thickness;
+/**
+ * Draws a line that has the given height at every x.
+ * @param corner Where the line has a sharp bend, so it is drawn exactly there.
+ */
+export function drawLine(
+	ctx: CanvasRenderingContext2D,
+	heightAt: (x: number) => number,
+	width: number,
+	spacing: number,
+	corner = 0
+) {
+	const points = new Set([Math.min(Math.max(corner, 0), width), width]);
+	for (let x = 0; x < width; x += spacing) points.add(x);
+
 	ctx.beginPath();
-	for (const x of [...points].sort((a, b) => a - b)) {
-		const pull = x < at ? x / at : (width - x) / (width - at);
-		ctx.lineTo(x, string.y + offsetAt(string, x, width) + sag * pull);
-	}
+	for (const x of [...points].sort((a, b) => a - b)) ctx.lineTo(x, heightAt(x));
 	ctx.stroke();
 }
 

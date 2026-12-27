@@ -110,7 +110,8 @@
 
 {#if projects.length > 0}
 	<p class="intro admin-hint">
-		Drag to change the order on the homepage. <span role="status">{status}</span>
+		Drag to change the order on the homepage. B-sides are always listed below the large projects.
+		<span role="status">{status}</span>
 	</p>
 	<ul class="admin-list" class:is-dragging={drag}>
 		{#each projects as project, index (project.id)}
@@ -135,7 +136,11 @@
 				<img class="thumbnail" src={project.bannerImgUrl} alt="" />
 				<a class="admin-row__main" href="/admin/projects/{project.slug}">
 					<span class="admin-row__title">{project.title}</span>
-					<span class="admin-row__meta">{project.year}{project.visible ? '' : ' · hidden'}</span>
+					<span class="admin-row__meta">
+						{[project.year, !project.featured && 'b-side', !project.visible && 'hidden']
+							.filter(Boolean)
+							.join(' · ')}
+					</span>
 				</a>
 				<form method="POST" action="?/toggleVisibility" use:enhance>
 					<input type="hidden" name="slug" value={project.slug} />

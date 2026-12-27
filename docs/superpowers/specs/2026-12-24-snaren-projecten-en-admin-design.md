@@ -29,6 +29,29 @@ alleen titels ook (het werk is dan minder te zien).
 - Het hele project is klikbaar.
 - Op mobiel wordt het beeld bijgesneden. `Project.bannerFocus` bepaalt welke kant zichtbaar blijft.
 
+- De beste projecten staan groot, de rest als "b-sides" in een korte lijst op snaren. Het beeld komt
+  achter de snaar omhoog bij hover, en zonder muis tijdens het scrollen. `Project.featured` bepaalt
+  de groep; de migratie houdt de eerste drie zichtbare projecten groot.
+- Filters vielen af: pas nuttig vanaf ongeveer twaalf projecten. Twee op een rij ook: te gewoon.
+
+## Sneeuw op de bovenste snaar
+
+- Vlokken blijven liggen en laten de snaar doorbuigen. In het seizoen ligt er bij binnenkomst al een laag.
+- Het poppetje loopt een spoor vrij; de muis veegt schoon waar hij langsgaat. Een aangeslagen snaar
+  schudt de sneeuw eraf, harder aanslaan schudt meer af. Losse sneeuw valt zichtbaar naar beneden.
+
+## Writings
+
+- Onder elke titel een snaar die zo lang is als het stuk, ten opzichte van het langste. Korte snaren
+  trillen sneller. De lengte gaat via CSSOM, omdat de CSP inline styles uit server-HTML blokkeert.
+
+## Contact
+
+- Het woord "you" in de titel is een invulveld. Elke letter slaat de snaar aan en een naam geeft altijd
+  dezelfde golfvorm. De naam wordt het onderwerp van de mail en wordt nergens opgeslagen of verstuurd.
+- Het poppetje zit aan het eind van de snaar en zwaait. Geluid staat standaard uit.
+- Minder beweging ingesteld: de golfvorm verschijnt zonder animatie.
+
 ## Admin
 
 - Eigen kop met tabs Home, Projects en Writings. Geen sitemenu en geen zwevende knop.

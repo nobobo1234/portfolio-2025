@@ -10,10 +10,12 @@
 		type Point
 	} from '$lib/strings';
 
-	const FREQUENCY = 4.2;
+	/** Vibrations per second. */
+	let { frequency = 4.2 }: { frequency?: number } = $props();
+
 	const THICKNESS = 1.1;
 
-	let string = createString(0, 0, FREQUENCY, THICKNESS);
+	let string = createString(0, 0, 0, THICKNESS);
 	let width = 0;
 
 	/** Makes the string vibrate, unless it still does. */
@@ -26,10 +28,10 @@
 		let sounded = false;
 		let pointer: Point | null = null;
 
-		const stop = playScene(canvas, {
+		return playScene(canvas, {
 			resize(w, h) {
 				width = w;
-				string = createString(w, h / 2, FREQUENCY, THICKNESS);
+				string = createString(w, h / 2, frequency, THICKNESS);
 			},
 			step(seconds) {
 				// Once by itself when it scrolls into view, so it also happens without a mouse.
@@ -44,6 +46,12 @@
 				drawString(ctx, string, width);
 			},
 			pointerMove(x, y) {
+				// A short string ends before the edge of the screen.
+				if (x < 0 || x > width) {
+					releaseStrings([string]);
+					pointer = null;
+					return;
+				}
 				const next = { x, y };
 				movePointer([string], pointer, next);
 				pointer = next;
@@ -53,8 +61,6 @@
 				pointer = null;
 			}
 		});
-
-		return { destroy: stop };
 	}
 </script>
 
@@ -67,6 +73,6 @@
 		/* Room for the furthest bend on both sides */
 		height: 3.5rem;
 		pointer-events: none;
-		color: rgba(138, 133, 120, 0.8);
+		color: var(--string-color, rgba(138, 133, 120, 0.8));
 	}
 </style>

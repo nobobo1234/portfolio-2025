@@ -15,7 +15,8 @@ const CreateProjectSchema = z.object({
 	demoUrl: z.string().min(1).max(500),
 	githubUrl: z.string().max(500).optional(),
 	technology: z.string().min(1).max(400),
-	bannerFocus: z.enum(BANNER_FOCUS)
+	bannerFocus: z.enum(BANNER_FOCUS),
+	featured: z.enum(['true', 'false']).transform((value) => value === 'true')
 });
 
 export const actions: Actions = {
@@ -89,6 +90,7 @@ export const actions: Actions = {
 				bannerImgUrl: bannerImgUrl,
 				technology: parsed.data.technology,
 				bannerFocus: parsed.data.bannerFocus,
+				featured: parsed.data.featured,
 				position: (last._max.position ?? -1) + 1
 			}
 		});

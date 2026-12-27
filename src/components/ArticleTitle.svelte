@@ -1,84 +1,98 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import TitleString from './TitleString.svelte';
 	import { buildPostTransitionClasses } from '$lib/view-transition';
 
 	interface Props {
-		children: Snippet;
+		title: string;
+		slug: string;
 		date: string;
-		slug?: string;
+		minutes: number;
+		/** Length of the string, as a share of that of the longest post. */
+		length: number;
 	}
 
-	let { children, date, slug }: Props = $props();
-
-	// Default link if no slug is provided
-	let href = $derived(slug ? `/blog/${slug}` : '#');
+	let { title, slug, date, minutes, length }: Props = $props();
 	let transitionClasses = $derived(buildPostTransitionClasses(slug));
+	let string: TitleString;
 
 	function handleClick(e: MouseEvent & { currentTarget: HTMLAnchorElement }) {
 		document.documentElement.style.setProperty('--click-x', `${e.clientX}px`);
 		document.documentElement.style.setProperty('--click-y', `${e.clientY}px`);
 	}
+
+	// Set from here, because the content security policy blocks style attributes from the server.
+	function setLength(node: HTMLElement) {
+		$effect(() => node.style.setProperty('--length', String(length)));
+	}
 </script>
 
-<div class="article-title__wrapper">
-	<a {href} class="article-link" data-sveltekit-preload-data="hover" onclick={handleClick}>
-		<h2 class={`article-title ${transitionClasses.titleClass}`}>{@render children()}</h2>
-		<span class={`article-date ${transitionClasses.dateClass}`}>{date}</span>
-	</a>
-</div>
+<a
+	href="/blog/{slug}"
+	class="article"
+	data-sveltekit-preload-data="hover"
+	onclick={handleClick}
+	onpointerenter={() => string.sound()}
+>
+	<h2 class="article__title {transitionClasses.titleClass}">{title}</h2>
+	<span class="article__line">
+		<span class="article__string" use:setLength>
+			<!-- Like on a real guitar, a shorter string vibrates faster -->
+			<TitleString bind:this={string} frequency={Math.min(4.2 / Math.sqrt(length), 9)} />
+		</span>
+		<span class="article__meta">
+			{minutes} min · <span class={transitionClasses.dateClass}>{date}</span>
+		</span>
+	</span>
+</a>
 
 <style lang="scss">
-	/* Remove default A tag styles that might interfere */
-	.article-link {
-		text-decoration: none;
-		display: flex;
-		width: 100%;
-		align-items: baseline;
+	.article {
+		display: block;
 		color: inherit;
-		cursor: pointer;
-
-        @media only screen and (max-width: 640px) {
-            flex-direction: column;
-            gap: 1rem;
-        }
-	}
-
-	.article-title {
-		font-weight: bold;
-		font-size: 3rem;
-		margin-right: 1rem;
-		color: white;
-
-		/* Ensure it can be animated separately */
-		display: inline-block;
-		width: fit-content;
-
-        word-wrap: break-word;
-        word-break: break-word;
-        hyphens: auto;
-	}
-
-	.article-title__wrapper {
-		display: flex;
-		align-items: baseline;
+		text-decoration: none;
 
 		&:not(:last-of-type) {
-			margin-bottom: 2rem;
-		}
-
-		/* Hover effect */
-		&:hover .article-title {
-			opacity: 0.8;
+			margin-bottom: 1.2rem;
 		}
 	}
 
-	.article-date {
-		font-size: 1rem;
-		color: #9ca3af;
-		display: inline-block;
+	.article__title {
+		width: fit-content;
+		font-weight: bold;
+		font-size: 3rem;
+		line-height: 1.1;
+		word-break: break-word;
+		hyphens: auto;
+		transition: opacity 0.2s ease;
+		@media (max-width: 768px) {
+			font-size: 2rem;
+		}
+	}
 
-        @media only screen and (max-width: 640px) {
-            order: -1;
-        }
+	.article:hover .article__title {
+		opacity: 0.8;
+	}
+
+	.article__line {
+		--string-color: #aaa59a;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		/* The canvas is higher than the string, to leave room for its movement */
+		margin-top: -0.6rem;
+	}
+
+	.article__string {
+		/* Leaves room for the text next to it, clear of the floating menu */
+		width: calc((100% - 12.5rem) * var(--length, 1));
+		@media (max-width: 768px) {
+			width: calc((100% - 9.5rem) * var(--length, 1));
+		}
+	}
+
+	.article__meta {
+		flex: none;
+		font-size: 1rem;
+		color: #aaa59a;
 	}
 </style>

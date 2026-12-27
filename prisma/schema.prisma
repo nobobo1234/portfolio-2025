@@ -69,6 +69,8 @@ model Project {
     position     Int     @default(0)
     // Side of the banner that stays in view when it is cropped: left, center or right.
     bannerFocus  String  @default("center")
+    // Shown large on the homepage; the others are listed below as b-sides.
+    featured     Boolean @default(true)
 }
 
 model Blog {
