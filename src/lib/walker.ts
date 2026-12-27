@@ -135,18 +135,27 @@ function setPen(ctx: CanvasRenderingContext2D): void {
 	ctx.lineJoin = 'round';
 }
 
+/** The arms keep balance: they swing while walking and when the string moves. */
+function balanceOf(walker: Walker): number {
+	return Math.sin(walker.stride / 2) * 3 + walker.sagVelocity * 0.04;
+}
+
+/** How far the walker leans over, in radians. */
+export function leanOf(walker: Walker): number {
+	return walker.airborne ? 0 : balanceOf(walker) * 0.015;
+}
+
 /** Draws the walker with its feet at the given height, in the current stroke and fill color. */
 export function drawWalker(ctx: CanvasRenderingContext2D, walker: Walker, y: number): void {
 	const walking = !walker.airborne && walker.pause <= 0;
 	const step = walker.airborne ? 0.9 : walking ? Math.sin(walker.stride) : 0.25;
-	// The arms keep balance: they swing while walking and when the string moves.
-	const balance = Math.sin(walker.stride / 2) * 3 + walker.sagVelocity * 0.04;
+	const balance = balanceOf(walker);
 	const arms = walker.airborne ? [-41, -41] : [-29 + balance, -29 - balance];
 
 	ctx.save();
 	ctx.translate(walker.x, y);
 	ctx.scale(walker.direction, 1);
-	ctx.rotate(walker.airborne ? 0 : balance * 0.015);
+	ctx.rotate(leanOf(walker));
 	setPen(ctx);
 
 	for (const side of [1, -1]) {
