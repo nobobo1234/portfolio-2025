@@ -28,7 +28,15 @@
 		type GuitarString,
 		type Point
 	} from '$lib/strings';
+	import { today } from '$lib/today';
 	import { createWalker, drawWalker, hitsWalker, jump, stepWalker, type Walker } from '$lib/walker';
+
+	interface Props {
+		/** Called when the visitor strikes a string, not for the strum at the start. */
+		onstrike?: (string: number, at: Point, tapped: boolean) => void;
+	}
+
+	let { onstrike }: Props = $props();
 
 	/** Seconds in which the strings are drawn from left to right, after which they are strummed. */
 	const REVEAL = 1.4;
@@ -61,6 +69,11 @@
 		return fromY < ground && y >= ground && Math.random() < 0.6 && land(cover, x, radius);
 	}
 
+	/** Makes the walker jump, unless it already does. */
+	export function startle(speed: number) {
+		if (walker) jump(walker, speed);
+	}
+
 	function guitar(canvas: HTMLCanvasElement) {
 		const style = getComputedStyle(canvas);
 		const color = style.color;
@@ -75,7 +88,7 @@
 		return playScene(canvas, {
 			resize(w, h) {
 				if (walker && width) walker.x *= w / width;
-				if (w !== width) cover = createCover(w, isSnowSeason(new Date()));
+				if (w !== width) cover = createCover(w, isSnowSeason(today()));
 				// With reduced motion the walker simply stands on the string.
 				if (still.matches) {
 					walker ??= createWalker(w * 0.72);
@@ -138,12 +151,15 @@
 			pointerMove(x, y) {
 				const next = { x, y };
 				const [top] = strings;
-				const before = top.offset;
+				const before = strings.map(({ offset }) => offset);
 				movePointer(strings, pointer, next);
+				const slippedOff = strings.map(
+					({ held, offset }, i) => !held && Math.abs(offset) === MAX_BEND && offset !== before[i]
+				);
 				if (pointer && Math.abs(y - top.y) < BRUSH) brush(cover, pointer.x, x, topAt);
 
 				// A string that slips off the pointer throws the walker and the snow into the air.
-				const slipped = !top.held && Math.abs(top.offset) === MAX_BEND && top.offset !== before;
+				const [slipped] = slippedOff;
 				if (walker && slipped) {
 					jump(walker, 130 + 6 * Math.abs(offsetAt(top, walker.x, width)));
 				}
@@ -152,12 +168,16 @@
 					shake(cover, x, Math.min(Math.max(speed, 0.35), 1), topAt);
 				}
 				pointer = next;
+
+				strings.forEach((string, i) => {
+					if (slippedOff[i]) onstrike?.(i, { x, y: string.y }, false);
+				});
 			},
 			pointerEnd() {
 				releaseStrings(strings);
 				pointer = null;
 			},
-			pointerDown(x, y) {
+			pointerDown(x, y, touch) {
 				if (walker && hitsWalker(walker, x, strings[0].y - y)) {
 					jump(walker);
 					return;
@@ -166,6 +186,7 @@
 				if (!string) return;
 				pluck(string, x, TAP_BEND);
 				if (string === strings[0]) shake(cover, x, 1, topAt);
+				onstrike?.(strings.indexOf(string), { x, y: string.y }, touch);
 			}
 		});
 	}
