@@ -1,5 +1,8 @@
 <script lang="ts">
+	import type { Extra, Stage } from '$lib/extra';
+	import { createExtras } from '$lib/extras';
 	import { playScene } from '$lib/scene';
+	import { extrasOn } from '$lib/season';
 	import { isSnowSeason, type Flake } from '$lib/snow';
 	import {
 		brush,
@@ -54,13 +57,54 @@
 	let walker: Walker | null = null;
 	/** Lies on the top string. */
 	let cover: SnowCover = createCover(0, false);
+	/** What the season or a special day adds. */
+	let extras: Extra[] = [];
+
+	/** How far all strings hang down at a given x. */
+	function droopAt(x: number): number {
+		return extras.reduce((sum, extra) => sum + (extra.droopAt?.(stage, x) ?? 0), 0);
+	}
 
 	/** Height of the top string, with everything that pulls on it. */
 	function topAt(x: number): number {
 		const [top] = strings;
 		const weight = walker ? walker.sag * pullAt(x, walker.x, width) : 0;
-		return top.y + offsetAt(top, x, width) + dipAt(cover, x, width) + weight;
+		return top.y + offsetAt(top, x, width) + dipAt(cover, x, width) + weight + droopAt(x);
 	}
+
+	function heightAt(string: number, x: number): number {
+		if (string === 0) return topAt(x);
+		return strings[string].y + offsetAt(strings[string], x, width) + droopAt(x);
+	}
+
+	let height = 0;
+	let text = { left: 0, top: 0, right: 0, bottom: 0 };
+	let ink = '';
+	let paper = '';
+	const stage: Stage = {
+		get width() {
+			return width;
+		},
+		get height() {
+			return height;
+		},
+		get strings() {
+			return strings;
+		},
+		get walker() {
+			return walker;
+		},
+		get text() {
+			return text;
+		},
+		get ink() {
+			return ink;
+		},
+		get paper() {
+			return paper;
+		},
+		heightAt
+	};
 
 	/** Lets most of the flakes that reach the top string land on it. */
 	export function catchFlake({ x, y, radius }: Flake, fromY: number): boolean {
@@ -77,26 +121,56 @@
 	function guitar(canvas: HTMLCanvasElement) {
 		const style = getComputedStyle(canvas);
 		const color = style.color;
-		const ink = style.getPropertyValue('--color-text');
+		ink = style.getPropertyValue('--color-text');
+		paper = style.getPropertyValue('--color-bg');
 		const snow = style.getPropertyValue('--snow');
 		const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-		let height = 0;
+		const texts = [...(canvas.parentElement?.querySelectorAll<HTMLElement>('h2, h4') ?? [])];
+
+		const date = today();
+		extras = createExtras(extrasOn(date), date);
+		const slack = extras.some((extra) => extra.droopAt);
+		const walks = !extras.some((extra) => extra.replacesWalker);
+
 		let strummed = 0;
 		let pointer: Point | null = null;
+		let lastMove = 0;
+
+		const measureText = () => {
+			text = {
+				left: Math.min(...texts.map((node) => node.offsetLeft)),
+				top: Math.min(...texts.map((node) => node.offsetTop)),
+				right: Math.max(...texts.map((node) => node.offsetLeft + node.offsetWidth)),
+				bottom: Math.max(...texts.map((node) => node.offsetTop + node.offsetHeight))
+			};
+		};
+		// The text can take up more or less room in its own font.
+		document.fonts.ready.then(measureText);
+
+		/** The visitor made a string sound. */
+		const struck = (i: number, x: number, tapped: boolean) => {
+			for (const extra of extras) extra.plucked?.(stage, i, x);
+			onstrike?.(i, { x, y: strings[i].y + droopAt(x) }, tapped);
+		};
 
 		return playScene(canvas, {
 			resize(w, h) {
 				if (walker && width) walker.x *= w / width;
-				if (w !== width) cover = createCover(w, isSnowSeason(today()));
+				if (w !== width) cover = createCover(w, isSnowSeason(date));
 				// With reduced motion the walker simply stands on the string.
-				if (still.matches) {
+				if (still.matches && walks) {
 					walker ??= createWalker(w * 0.72);
 					walker.feet = walker.sag + dipAt(cover, walker.x, w);
 				}
 				width = w;
 				height = h;
 				strings = createStrings(w, h);
+				for (const { pitch = 1 } of extras) {
+					for (const string of strings) string.frequency *= pitch;
+				}
+				measureText();
+				for (const extra of extras) extra.resize?.(stage, still.matches);
 			},
 			step(seconds) {
 				age += seconds;
@@ -108,7 +182,7 @@
 
 				stepStrings(strings, seconds);
 
-				if (!walker && age > REVEAL + 1) walker = createWalker(-20);
+				if (walks && !walker && age > REVEAL + 1) walker = createWalker(-20);
 				if (walker) {
 					const { x, airborne } = walker;
 					stepWalker(
@@ -121,6 +195,8 @@
 					else if (!airborne) tread(cover, x, seconds, walker.direction, topAt);
 				}
 				stepCover(cover, seconds, height);
+				// Capped so a tab that was in the background doesn't have to catch up.
+				for (const extra of extras) extra.step?.(stage, Math.min(seconds, 0.05));
 			},
 			draw(ctx) {
 				const progress = still.matches ? 1 : Math.min(age / REVEAL, 1);
@@ -130,14 +206,19 @@
 				ctx.beginPath();
 				ctx.rect(0, 0, revealed, height);
 				ctx.clip();
+				for (const extra of extras) extra.drawBehind?.(ctx, stage);
+
 				ctx.strokeStyle = color;
 				const [top, ...others] = strings;
-				for (const string of others) drawString(ctx, string, width);
+				others.forEach((string, i) => {
+					if (!slack) return drawString(ctx, string, width);
+					ctx.lineWidth = string.thickness;
+					drawLine(ctx, (x) => heightAt(i + 1, x), width, 12);
+				});
 				ctx.fillStyle = snow;
 				drawCover(ctx, cover, topAt);
 				ctx.lineWidth = top.thickness;
 				drawLine(ctx, topAt, width, 12, walker?.x);
-				ctx.restore();
 
 				ctx.fillStyle = color;
 				drawCrumbs(ctx, cover);
@@ -147,15 +228,25 @@
 					ctx.fillStyle = ink;
 					drawWalker(ctx, walker, top.y + walker.feet);
 				}
+				for (const extra of extras) extra.draw?.(ctx, stage);
+				ctx.restore();
 			},
-			pointerMove(x, y) {
-				const next = { x, y };
+			pointerMove(x, y, now) {
+				// Slack strings are touched where they hang.
+				const next = { x, y: y - droopAt(x) };
 				const [top] = strings;
 				const before = strings.map(({ offset }) => offset);
 				movePointer(strings, pointer, next);
 				const slippedOff = strings.map(
 					({ held, offset }, i) => !held && Math.abs(offset) === MAX_BEND && offset !== before[i]
 				);
+				const seconds = (now - lastMove) / 1000;
+				lastMove = now;
+				// After a pause the previous position says nothing about the speed.
+				if (pointer && seconds > 0 && seconds < 0.1) {
+					const [vx, vy] = [(x - pointer.x) / seconds, (next.y - pointer.y) / seconds];
+					for (const extra of extras) extra.wind?.(stage, { x, y, vx, vy });
+				}
 				if (pointer && Math.abs(y - top.y) < BRUSH) brush(cover, pointer.x, x, topAt);
 
 				// A string that slips off the pointer throws the walker and the snow into the air.
@@ -169,8 +260,8 @@
 				}
 				pointer = next;
 
-				strings.forEach((string, i) => {
-					if (slippedOff[i]) onstrike?.(i, { x, y: string.y }, false);
+				strings.forEach((_, i) => {
+					if (slippedOff[i]) struck(i, x, false);
 				});
 			},
 			pointerEnd() {
@@ -178,15 +269,16 @@
 				pointer = null;
 			},
 			pointerDown(x, y, touch) {
+				if (extras.some((extra) => extra.tap?.(stage, x, y))) return;
 				if (walker && hitsWalker(walker, x, strings[0].y - y)) {
 					jump(walker);
 					return;
 				}
-				const string = stringAt(strings, y);
+				const string = stringAt(strings, y - droopAt(x));
 				if (!string) return;
 				pluck(string, x, TAP_BEND);
 				if (string === strings[0]) shake(cover, x, 1, topAt);
-				onstrike?.(strings.indexOf(string), { x, y: string.y }, touch);
+				struck(strings.indexOf(string), x, touch);
 			}
 		});
 	}
