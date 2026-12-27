@@ -2,12 +2,18 @@
 	import { buildProjectTransitionClasses } from '$lib/view-transition';
 	import type { PageProps } from './$types';
 	import CloseButton from '$components/CloseButton.svelte';
+	import Clothesline from '$components/Clothesline.svelte';
+	import { externalUrl, linerNotes } from '$lib/liner-notes';
+	import { titleSize } from '$lib/title-size';
 
 	const { data, params }: PageProps = $props();
 
 	const slug = $derived(params.slug);
 	const transitionClasses = $derived(buildProjectTransitionClasses(slug));
-	const project = data.project;
+	const project = $derived(data.project);
+	const notes = $derived(linerNotes(project));
+	const siteUrl = $derived(externalUrl(project.demoUrl));
+	const githubUrl = $derived(externalUrl(project.githubUrl));
 
 	const safeJsonLd = (obj: unknown) =>
 		JSON.stringify(obj).replace(/<\/script>/gi, '<\\/script>');
@@ -36,78 +42,49 @@
 </svelte:head>
 
 <div class="project-page">
-	<div class="hero-image-wrapper">
-		<img
-			src={project.img}
-			alt={project.name}
-			class="hero-image"
-		/>
-	</div>
+	{#if project.img}
+		{#key slug}
+			<Clothesline
+				src={project.img}
+				alt="Screenshot of {project.name}"
+				focus={project.focus}
+			/>
+		{/key}
+	{/if}
 
-	<div class="content-container">
+	<div class="content-container" class:without-picture={!project.img}>
 		<CloseButton />
 
 		<header class="project-header">
-			<h1 class={transitionClasses.titleClass}>
-				<span>{project.name}</span>
-				<a
-					class="project-demo-link"
-					href={project.demoUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label={`Open ${project.name} demo in a new tab`}
-					title="Open demo in new tab"
-				>
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path
-							d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3z"
-						/>
-						<path d="M5 5h6V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2v6H5V5z" />
-					</svg>
-				</a>
-				{#if project.githubUrl}
-					<a
-						class="project-demo-link"
-						href={project.githubUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label={`Open ${project.name} on GitHub`}
-						title="View source on GitHub"
-					>
-						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
-						</svg>
-					</a>
-				{/if}
+			<h1 class="{transitionClasses.titleClass} title--{titleSize(project.name)}">
+				{project.name}
 			</h1>
 			<p class={transitionClasses.subtitleClass}>{project.subtitle}</p>
 		</header>
 
-		<article class="project-description">
+		<div class="project-body">
 			{#if project.contentHtml}
 				<div class="rich-content">{@html project.contentHtml}</div>
 			{/if}
-			<div class="details-grid">
-				<div class="detail-item">
-					<h4>Client</h4>
-					<span>{project.client}</span>
-				</div>
-				<div class="detail-item">
-					<h4>Year</h4>
-					<span>{project.year}</span>
-				</div>
-				<div class="detail-item">
-					<h4>Services</h4>
-					<span>{project.services}</span>
-				</div>
-				{#if project.technology}
-					<div class="detail-item">
-						<h4>Technology</h4>
-						<span>{project.technology}</span>
-					</div>
+			<aside class="liner-notes" aria-label="Credits">
+				{#each notes as sentence, i (i)}
+					<p>
+						{#each sentence as part, j (j)}{#if part.fact}<b>{part.text}</b
+								>{:else}{part.text}{/if}{/each}
+					</p>
+				{/each}
+				{#if siteUrl}
+					<a href={siteUrl} target="_blank" rel="noopener noreferrer">
+						Visit the site <span aria-hidden="true">→</span>
+					</a>
 				{/if}
-			</div>
-		</article>
+				{#if githubUrl && githubUrl !== siteUrl}
+					<a href={githubUrl} target="_blank" rel="noopener noreferrer">
+						Read the code on GitHub <span aria-hidden="true">→</span>
+					</a>
+				{/if}
+			</aside>
+		</div>
 	</div>
 </div>
 
@@ -119,98 +96,147 @@
 		position: relative;
 	}
 
-	.hero-image-wrapper {
-		width: 100%;
-		height: 60vh;
-		overflow: hidden;
-	}
-
-	.hero-image {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
 	.content-container {
 		max-width: 120rem;
 		margin: 0 auto;
-		padding: 6rem 3rem;
-		background-color: var(--color-bg);
+		padding: 0 3rem 8rem;
 		position: relative;
-		z-index: 10;
+		--close-top: 0.5rem;
 
-        @media only screen and (max-width: 768px) {
-            padding: 4rem 1.5rem;
-        }
+		@media only screen and (max-width: 768px) {
+			padding: 0 1.5rem 5rem;
+			--close-top: 0;
+			--close-right: 1.2rem;
+		}
 	}
 
-	/* ... rest of content styles ... */
+	.without-picture {
+		padding-top: 9rem;
+		--close-top: 9.5rem;
+	}
+
 	.project-header {
-		margin-bottom: 4rem;
+		/* Keeps long titles clear of the close button */
+		padding-right: 5rem;
+		margin-bottom: 3.5rem;
+
+		@media (max-width: 768px) {
+			padding-right: 3.5rem;
+			margin-bottom: 2.5rem;
+		}
+
 		h1 {
-			font-size: 5rem;
-			font-weight: bold;
-			margin-bottom: 1rem;
-			display: inline-flex;
-			align-items: center;
-			gap: 1.2rem;
-            word-break: break-word;
-            hyphens: auto;
+			width: fit-content;
+			max-width: 100%;
+			font-size: 6rem;
+			line-height: 1;
+			letter-spacing: -0.02em;
+			text-wrap: balance;
+			overflow-wrap: break-word;
 
 			@media (max-width: 768px) {
-				font-size: 3rem;
+				font-size: 3.2rem;
 			}
 		}
+
+		.title--medium {
+			@media (max-width: 768px) {
+				font-size: 2.6rem;
+			}
+		}
+
+		.title--long {
+			font-size: 4.8rem;
+
+			@media (max-width: 768px) {
+				/* Fits a word of seventeen letters beside the close button */
+				font-size: min(2.1rem, (100vw - 6.5rem) / 8.8);
+			}
+		}
+
 		p {
-			font-size: 2rem;
-			color: #555;
-			font-family: var(--font-sans-serif);
+			width: fit-content;
+			max-width: 60rem;
+			margin-top: 1rem;
+			font-size: 1.9rem;
+			line-height: 1.3;
+			font-style: italic;
+			color: #77736a;
+			text-wrap: balance;
+
+			@media (max-width: 768px) {
+				font-size: 1.35rem;
+			}
 		}
 	}
 
-	.project-demo-link {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 3.2rem;
-		height: 3.2rem;
-		border-radius: 999px;
-		background: rgba(0, 0, 0, 0.05);
-		color: inherit;
-		text-decoration: none;
-		transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease;
-		flex: 0 0 auto;
-
-		svg {
-			width: 1.6rem;
-			height: 1.6rem;
-			fill: currentColor;
-		}
-
-		&:hover {
-			background: rgba(0, 0, 0, 0.12);
-			transform: translateY(-1px);
-		}
-
-		&:focus-visible {
-			outline: 2px solid currentColor;
-			outline-offset: 3px;
-		}
+	.project-body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 3rem 5rem;
 	}
 
-	.project-description {
-		font-size: 1.8rem;
-		line-height: 1.6;
-		max-width: 80rem;
+	/* Like the back of a record sleeve */
+	.liner-notes {
+		flex: 0 1 19rem;
+		min-width: 0;
+		padding-top: 1.1rem;
+		border-top: 1px solid #cfcabd;
+		font-size: 1.15rem;
+		line-height: 1.55;
+		color: #77736a;
+
+		@media (max-width: 900px) {
+			flex-basis: 100%;
+		}
+
+		p {
+			margin-bottom: 1rem;
+			overflow-wrap: break-word;
+		}
+
+		b {
+			font-weight: 500;
+			color: var(--color-text);
+		}
+
+		a {
+			display: block;
+			width: fit-content;
+			padding: 0.2rem 0;
+			font-size: 1.4rem;
+			font-style: italic;
+			color: var(--color-text);
+			text-decoration: none;
+
+			&:hover,
+			&:focus-visible {
+				text-decoration: underline;
+				text-decoration-thickness: 1px;
+				text-underline-offset: 0.2em;
+			}
+
+			span {
+				font-style: normal;
+			}
+		}
 	}
 
 	.rich-content {
 		font-family: var(--font-serif);
-		font-size: 1.8rem;
-		line-height: 1.75;
-		margin-bottom: 4rem;
+		font-size: 1.7rem;
+		line-height: 1.65;
+		flex: 1 1 30rem;
+		min-width: 0;
+		max-width: 52rem;
 		color: var(--color-text);
+
+		@media (max-width: 768px) {
+			flex-basis: 100%;
+			font-size: 1.25rem;
+		}
 
 		:global(p) { margin-bottom: 1.5em; }
 		:global(h1) { font-size: 3rem; font-weight: 700; margin: 1.5em 0 0.5em; }
@@ -252,30 +278,5 @@
 		:global(s) { text-decoration: line-through; }
 		:global(a) { color: var(--color-text); text-decoration: underline; }
 		:global(a:hover) { opacity: 0.7; }
-	}
-	.details-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 2rem;
-		margin-top: 4rem;
-		padding-top: 4rem;
-		border-top: 1px solid #ddd;
-		@media (max-width: 600px) {
-			grid-template-columns: 1fr;
-		}
-		h4 {
-			font-size: 1.2rem;
-			text-transform: uppercase;
-			letter-spacing: 0.1em;
-			color: #888;
-			margin-bottom: 0.5rem;
-
-            word-wrap: break-word;
-            word-break: break-word;
-            hyphens: auto;
-		}
-		span {
-			font-size: 1.6rem;
-		}
 	}
 </style>
