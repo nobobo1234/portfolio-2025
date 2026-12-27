@@ -16,6 +16,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		project: {
 			name: project.title,
 			img: project.bannerImgUrl,
+			focus: project.bannerFocus,
 			subtitle: project.subtitle,
 			demoUrl: project.demoUrl,
 			client: project.client,
