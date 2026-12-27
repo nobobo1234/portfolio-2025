@@ -8,6 +8,7 @@
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { SplitText } from 'gsap/SplitText';
     import AdminBubble from '$components/AdminBubble.svelte';
+	import { providePageScroll } from '$lib/page-scroll';
 	// Import navigation helpers
 	import { onNavigate, afterNavigate, beforeNavigate, disableScrollHandling } from '$app/navigation';
 	import { SvelteMap } from 'svelte/reactivity';
@@ -18,6 +19,11 @@
 
 	let lenis: Lenis;
 	const scrollPositions = new SvelteMap<string, number>();
+
+	providePageScroll((top) => {
+		const immediate = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		lenis?.scrollTo(top, { immediate });
+	});
 
 	const waitForLayout = async () => {
 		await tick();

@@ -184,3 +184,38 @@ export function drawSeated(
 	drawHead(ctx);
 	ctx.restore();
 }
+
+/**
+ * Draws the same figure asleep on its back on the string at the given height, with a z for every
+ * snore.
+ */
+export function drawAsleep(
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	snores: number
+): void {
+	ctx.save();
+	ctx.translate(x, y - 3);
+	setPen(ctx);
+
+	line(ctx, [-12, 0], [6, 0]);
+	line(ctx, [6, 0], [14, -8], [20, 0], [23, 0]);
+	line(ctx, [6, 0], [16, -1], [25, -1]);
+	line(ctx, [-9, -1], [-3, -6], [3, -3]);
+
+	ctx.save();
+	// The standing head, turned a quarter so it lies at the end of the body.
+	ctx.translate(-12, 0);
+	ctx.rotate(-Math.PI / 2);
+	ctx.translate(2, 34);
+	drawHead(ctx);
+	ctx.restore();
+
+	for (let i = 0; i < snores; i++) {
+		ctx.font = `italic ${11 + i * 4}px 'Newsreader Variable', serif`;
+		ctx.globalAlpha = 1 - i * 0.25;
+		ctx.fillText('z', -10 + i * 9, -14 - i * 9);
+	}
+	ctx.restore();
+}
