@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CloseButton from '$components/CloseButton.svelte';
+	import ReadingCompanion from '$components/ReadingCompanion.svelte';
 	import { buildPostTransitionClasses } from '$lib/view-transition';
 	import type { PageProps } from './$types';
 
@@ -7,6 +8,8 @@
 
 	const slug = $derived(params?.slug ?? '');
 	const transitionClasses = $derived(buildPostTransitionClasses(slug));
+
+	let article = $state<HTMLElement>();
 
 	const safeJsonLd = (obj: unknown) =>
 		JSON.stringify(obj).replace(/<\/script>/gi, '<\\/script>');
@@ -43,12 +46,34 @@
 	<CloseButton />
 	<header class="blog-header">
 		<h1 class={transitionClasses.titleClass}>{data.post.title}</h1>
-		<span class={transitionClasses.dateClass}>{formatDate(data.post.publishedAt)}</span>
+		<p class="meta">
+			{data.post.minutes} min ·
+			<span class={transitionClasses.dateClass}>{formatDate(data.post.publishedAt)}</span>
+		</p>
 	</header>
 
-	<article class="content">
+	<article class="content" bind:this={article}>
 		{@html data.post.contentHtml}
 	</article>
+
+	<footer class="end">
+		<!-- Every piece starts over: the walker, the time and the last line -->
+		{#key slug}
+			<ReadingCompanion {article} minutes={data.post.minutes} />
+		{/key}
+		{#if data.next}
+			<a class="next" href="/blog/{data.next.slug}">
+				<small>next up</small>
+				<span class={buildPostTransitionClasses(data.next.slug).titleClass}>{data.next.title}</span>
+				→
+			</a>
+		{:else}
+			<a class="next" href="/">
+				<small>nothing else to read yet</small>
+				Back to the start →
+			</a>
+		{/if}
+	</footer>
 </div>
 
 <style lang="scss">
@@ -81,10 +106,49 @@
 			}
 		}
 
-		span {
+		.meta {
 			font-size: 1.4rem;
 			color: #9ca3af;
 			font-family: var(--font-sans-serif);
+		}
+
+		/* A transition can only pick up something that is a box of its own. */
+		.meta span {
+			display: inline-block;
+		}
+	}
+
+	.end {
+		max-width: 80rem;
+		margin-top: 5rem;
+	}
+
+	.next {
+		display: block;
+		width: fit-content;
+		margin-top: 2rem;
+		font-size: 2rem;
+		font-weight: 700;
+		line-height: 1.2;
+		color: white;
+		text-decoration: none;
+		transition: opacity 0.2s ease;
+
+		&:hover {
+			opacity: 0.8;
+		}
+
+		small {
+			display: block;
+			margin-bottom: 0.2rem;
+			font-size: 1.2rem;
+			font-weight: 400;
+			font-style: italic;
+			color: #aaa59a;
+		}
+
+		@media (max-width: 768px) {
+			font-size: 1.5rem;
 		}
 	}
 
@@ -173,6 +237,8 @@
 		:global(a) {
 			color: white;
 			text-underline-offset: 3px;
+			/* Keeps a link clear of the string at the bottom when you tab to it. */
+			scroll-margin-bottom: 11rem;
 		}
 
 		:global(hr) {
