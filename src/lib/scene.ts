@@ -6,7 +6,8 @@ export interface Scene {
 	/** Pointer position in canvas pixels, only while the scene is playing. */
 	pointerMove?(x: number, y: number, now: number): void;
 	pointerEnd?(): void;
-	pointerDown?(x: number, y: number): void;
+	/** `touch` is false for a mouse. */
+	pointerDown?(x: number, y: number, touch: boolean): void;
 }
 
 /**
@@ -79,7 +80,7 @@ export function playScene(
 	const onPointerDown = (e: PointerEvent) => {
 		if (!playing) return;
 		const rect = canvas.getBoundingClientRect();
-		scene.pointerDown?.(e.clientX - rect.left, e.clientY - rect.top);
+		scene.pointerDown?.(e.clientX - rect.left, e.clientY - rect.top, e.pointerType !== 'mouse');
 	};
 	const onPointerEnd = () => scene.pointerEnd?.();
 

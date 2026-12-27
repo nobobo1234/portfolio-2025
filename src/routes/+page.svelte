@@ -8,6 +8,7 @@
 	import ScrubLine from '$components/ScrubLine.svelte';
 	import ArticleTitle from '$components/ArticleTitle.svelte';
 	import Contact from '$components/Contact.svelte';
+	import Fireworks from '$components/Fireworks.svelte';
 	import Snow from '$components/Snow.svelte';
 	import Strings from '$components/Strings.svelte';
 	import type { PageProps } from './$types';
@@ -16,6 +17,7 @@
 
 	let tl = gsap.timeline();
 	let strings = $state<Strings>();
+	let fireworks = $state<Fireworks>();
 
 	// A fixed time zone gives the server and the browser the same month.
 	const postDate = new Intl.DateTimeFormat('en-US', {
@@ -62,7 +64,11 @@
 </svelte:head>
 
 <header class="header">
-	<Strings bind:this={strings} />
+	<Strings
+		bind:this={strings}
+		onstrike={(string, at, tapped) => fireworks?.fire(string, at, tapped)}
+	/>
+	<Fireworks bind:this={fireworks} onburst={(big) => strings?.startle(big ? 240 : 130)} />
 	<Snow land={(flake, fromY) => strings?.catchFlake(flake, fromY) ?? false} />
 	<h2
 		use:aniFrom={{

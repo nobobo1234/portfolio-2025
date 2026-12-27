@@ -9,6 +9,7 @@
 		type Land,
 		type Wind
 	} from '$lib/snow';
+	import { today } from '$lib/today';
 
 	let { land }: { land?: Land } = $props();
 
@@ -16,7 +17,7 @@
 	let active = $state(false);
 
 	onMount(() => {
-		active = isSnowSeason(new Date());
+		active = isSnowSeason(today());
 	});
 
 	function snow(canvas: HTMLCanvasElement) {

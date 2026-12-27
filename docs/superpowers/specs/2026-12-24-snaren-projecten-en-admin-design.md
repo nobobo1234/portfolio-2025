@@ -40,6 +40,18 @@ alleen titels ook (het werk is dan minder te zien).
 - Het poppetje loopt een spoor vrij; de muis veegt schoon waar hij langsgaat. Een aangeslagen snaar
   schudt de sneeuw eraf, harder aanslaan schudt meer af. Losse sneeuw valt zichtbaar naar beneden.
 
+## Vuurwerk met oud en nieuw
+
+- Op 31 december en 1 januari, op de dag van de bezoeker. Buiten die dagen wordt er niets getekend.
+- Elke snaar die de bezoeker aanslaat, schiet daar een pijl af. Bij de knal springt het poppetje.
+  Het openingsakkoord schiet niets af.
+- Alle vijf snaren in één haal geven een grote pijl met het nieuwe jaartal. Op een touchscreen, waar
+  zo'n haal de pagina scrolt, gebeurt dat na vijf tikken. Daarna is er zeven seconden pauze.
+- De knallen en het jaartal blijven boven de tekst. Wat erachter langs vliegt, is bijna onzichtbaar.
+- Minder beweging ingesteld: geen vuurwerk.
+- `src/lib/today.ts` bepaalt de dag voor alles wat met seizoenen te maken heeft, ook de sneeuw. Met
+  `?day=12-31` (maand-dag) in het adres is elke dag vooraf te bekijken.
+
 ## Writings
 
 - Onder elke titel een snaar die zo lang is als het stuk, ten opzichte van het langste. Korte snaren
